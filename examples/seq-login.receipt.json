@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "sequence",
+  "source_hash": "3ee332731a1ab5aa7acc8d25d6ab83babc8defdd284775c860b15aacaec13783",
+  "renderer_version": "2.0.0",
+  "pins_status": "none",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\seq-login.candidate.svg  canvas=1768x799  actors=4 messages=7"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-12-10T13:46:54",
+  "artifact": "examples\\seq-login.svg",
+  "artifact_hash": "7b003fccf5193e3729591c47d1fba2ac01e83b4686af3874a4addaf35e6698ff"
+}

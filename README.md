@@ -20,7 +20,7 @@
 - **你说需求,不碰坐标**:用中文描述谁在什么阶段做什么,助手只写零坐标的 JSON,布局由确定性渲染器完成。
 - **几何安全有机器把关**:`finalize` 一条命令跑完 schema 校验、渲染三层校验和构图检查(连线不穿盒、标签不挡字、不截断),不通过不交付。
 - **图是数据,可改可对比**:改图只改 JSON 字段,秒级重渲;`delta` 对比两版图,标出新增 / 删除 / 变更 / 移动。
-- **同输入同输出**:渲染全程确定性,归档的图重渲逐字节一致。
+- **同输入同输出**:渲染全程确定性,同一台机器上归档的图重渲逐字节一致。
 - **纯离线零依赖**:只要 Python 3 标准库,不需要 Node、浏览器或网络。
 
 ## 效果展示
@@ -63,7 +63,7 @@ git clone https://github.com/wuzhishao/diagram.git ~/.agents/skills/diagram
 git clone https://github.com/wuzhishao/diagram.git ~/.claude/skills/diagram
 ```
 
-> 在 Windows + Python 3.12 上开发测试,输出用 Edge 目检;其他系统未经系统验证。
+> 在 Windows + Python 3.12 上开发测试,输出用 Edge 目检;其他系统未经系统验证。回归基线是在 Windows 上生成的,在 macOS / Linux 上运行 `python scripts/regression.py` 时逐字节比对会失败,属已知限制,不影响画图。
 
 ## 快速上手
 

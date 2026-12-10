@@ -4,12 +4,38 @@ __pycache__/
 *_bat
 *.candidate.svg
 
-# 本地回归基线(不随公开仓库发布,仅保留在本机参与全量回归)
-examples/payment.*
-examples/flow-payment.svg
-examples/seq-payment.*
-examples/seq-payment-callback.*
-examples/seq-label-operands.*
-examples/seq-clearance.*
-examples/arch-order-chain.*
-examples/seq-login.receipt.json
+# 示例默认不随仓库发布:只有下面逐个列出的基线才会公开
+examples/*
+!examples/delta/
+examples/delta/*
+!examples/delta/approval-v1.json
+!examples/delta/approval-v2.json
+!examples/delta/approval-delta.svg
+!examples/delta/approval-delta.delta-receipt.json
+!examples/arch-webapp.json
+!examples/arch-webapp.svg
+!examples/arch-webapp.receipt.json
+!examples/dataflow-etl.json
+!examples/dataflow-etl.svg
+!examples/dataflow-etl.receipt.json
+!examples/dataflow-tracking.json
+!examples/dataflow-tracking.svg
+!examples/dataflow-tracking.receipt.json
+!examples/flow-approval-back.json
+!examples/flow-approval-back.svg
+!examples/flow-approval-back.receipt.json
+!examples/flow-parallel.json
+!examples/flow-parallel.svg
+!examples/flow-parallel.receipt.json
+!examples/lifecycle-leave.json
+!examples/lifecycle-leave.svg
+!examples/lifecycle-leave.receipt.json
+!examples/lifecycle-order-pay.json
+!examples/lifecycle-order-pay.svg
+!examples/lifecycle-order-pay.receipt.json
+!examples/seq-login.json
+!examples/seq-login.svg
+!examples/seq-login.receipt.json
+!examples/swimlane-order-fulfillment.json
+!examples/swimlane-order-fulfillment.svg
+!examples/swimlane-order-fulfillment.receipt.json
