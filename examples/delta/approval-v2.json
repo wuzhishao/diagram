@@ -1,0 +1,18 @@
+{
+  "diagram_type": "flow",
+  "title": "请假审批流程 v2",
+  "subtitle": "v1→v2:HR 系统化登记(变更)、新增抄送节点、删除纸质流程描述",
+  "nodes": [
+    { "id": "start", "kind": "terminator", "label": ["开始:提交请假"] },
+    { "id": "d1", "kind": "decision", "label": ["主管审批", "通过?"], "sem": "decision" },
+    { "id": "hr", "kind": "process", "label": ["HR 系统登记", "系统:hr/leave v2"] },
+    { "id": "cc", "kind": "process", "label": ["抄送直属上级"] },
+    { "id": "end1", "kind": "terminator", "label": ["结束"], "sem": "success" }
+  ],
+  "edges": [
+    { "from": "start", "to": "d1" },
+    { "from": "d1", "to": "hr", "label": "批准" },
+    { "from": "hr", "to": "cc", "label": "登记完成" },
+    { "from": "cc", "to": "end1" }
+  ]
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="984" viewBox="0 0 1200 984" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<rect data-graph-role="background" x="0" y="0" width="1200" height="56" fill="#ECEFF1"/>
+<text data-graph-role="decoration" x="24" y="36" font-size="24" font-weight="bold" fill="#263238">对比:请假审批流程 v2(v1 → v2,v2 布局为基)</text>
+<rect data-graph-role="node" x="200" y="496" width="340" height="60" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="370" y="520" font-size="15" text-anchor="middle" fill="#1B5E20">抄送直属上级</text>
+<rect x="200" y="482" width="40" height="20" rx="6" fill="#2E7D32"/>
+<text x="220" y="496" font-size="13" font-weight="bold" text-anchor="middle" fill="#FFFFFF">新增</text>
+<rect data-graph-role="node" x="230" y="208" width="280" height="108" rx="10" fill="#FAFAFA" stroke="#CFD8DC" stroke-width="2"/>
+<text x="370" y="232" font-size="15" text-anchor="middle" fill="#90A4AE">主管审批</text>
+<text x="370" y="254" font-size="15" text-anchor="middle" fill="#90A4AE">通过?</text>
+<rect data-graph-role="node" x="200" y="604" width="340" height="60" rx="10" fill="#FAFAFA" stroke="#CFD8DC" stroke-width="2"/>
+<text x="370" y="628" font-size="15" text-anchor="middle" fill="#90A4AE">结束</text>
+<rect data-graph-role="node" x="200" y="364" width="340" height="84" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2.5"/>
+<rect x="196" y="360" width="348" height="92" rx="13" fill="none" stroke="#EF6C00" stroke-width="1.6"/>
+<text x="370" y="388" font-size="15" text-anchor="middle" fill="#BF360C">HR 系统登记</text>
+<text x="370" y="410" font-size="15" text-anchor="middle" fill="#BF360C">系统:hr/leave v2</text>
+<rect x="200" y="350" width="40" height="20" rx="6" fill="#EF6C00"/>
+<text x="220" y="364" font-size="13" font-weight="bold" text-anchor="middle" fill="#FFFFFF">变更</text>
+<rect data-graph-role="node" x="200" y="100" width="340" height="60" rx="10" fill="#FAFAFA" stroke="#CFD8DC" stroke-width="2"/>
+<text x="370" y="124" font-size="15" text-anchor="middle" fill="#90A4AE">开始:提交请假</text>
+<text data-graph-role="decoration" x="24" y="774" font-size="16" font-weight="bold" fill="#78909C">旧版已删除(幽灵带)</text>
+<rect data-graph-role="node" x="24" y="784" width="118" height="46" rx="10" fill="#F5F5F5" stroke="#B0BEC5" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="83" y="804" font-size="15" text-anchor="middle" fill="#78909C">员工修改申请</text>
+<rect x="24" y="770" width="40" height="20" rx="6" fill="#B0BEC5"/>
+<text x="44" y="784" font-size="13" font-weight="bold" text-anchor="middle" fill="#FFFFFF">删除</text>
+<line data-graph-role="decoration" x1="16" y1="938" x2="1184" y2="938" stroke="#CFD8DC" stroke-width="1"/>
+<rect x="24" y="944" width="20" height="16" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="52" y="956" font-size="13" fill="#546E7A">新增</text>
+<rect x="112.0" y="944" width="20" height="16" rx="4" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.5"/>
+<text x="140.0" y="956" font-size="13" fill="#546E7A">变更</text>
+<rect x="200.0" y="944" width="20" height="16" rx="4" fill="#F3E5F5" stroke="#8E24AA" stroke-width="1.5"/>
+<text x="228.0" y="956" font-size="13" fill="#546E7A">移动</text>
+<rect x="288.0" y="944" width="20" height="16" rx="4" fill="#F5F5F5" stroke="#B0BEC5" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="316.0" y="956" font-size="13" fill="#546E7A">删除</text>
+<rect x="376.0" y="944" width="20" height="16" rx="4" fill="#FAFAFA" stroke="#CFD8DC" stroke-width="1.5"/>
+<text x="404.0" y="956" font-size="13" fill="#546E7A">未变更</text>
+</svg>

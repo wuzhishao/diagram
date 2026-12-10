@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="695" viewBox="0 0 1360 695" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<defs>
+<marker id="masync" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#6B7280"/></marker>
+<marker id="msync" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#37474F"/></marker>
+</defs>
+<rect data-graph-role="background" x="0" y="0" width="1360" height="56" fill="#ECEFF1"/>
+<text data-graph-role="decoration" x="24" y="36" font-size="26" font-weight="bold" fill="#263238">内容平台 Web 应用架构</text>
+<text data-graph-role="decoration" x="24" y="82" font-size="14" fill="#607D8B">三层语义分层;紫色虚线=信任边界;圆柱=存储</text>
+<rect data-graph-role="decoration" x="12" y="107" width="1336" height="124" rx="10" fill="#FAFAFA" stroke="#ECEFF1" stroke-width="1"/>
+<text data-graph-role="decoration" x="24" y="123" font-size="15" font-weight="bold" fill="#78909C">接入层</text>
+<rect data-graph-role="decoration" x="12" y="283" width="1336" height="124" rx="10" fill="#FAFAFA" stroke="#ECEFF1" stroke-width="1"/>
+<text data-graph-role="decoration" x="24" y="299" font-size="15" font-weight="bold" fill="#78909C">应用层</text>
+<rect data-graph-role="decoration" x="12" y="459" width="1336" height="138" rx="10" fill="#FAFAFA" stroke="#ECEFF1" stroke-width="1"/>
+<text data-graph-role="decoration" x="24" y="475" font-size="15" font-weight="bold" fill="#78909C">数据层</text>
+<rect data-graph-role="container" x="366" y="279" width="628" height="322" rx="14" fill="none" stroke="#8E24AA" stroke-width="2" stroke-dasharray="6,4"/>
+<rect x="366" y="279" width="90.0" height="26" rx="6" fill="#8E24AA"/>
+<text x="376" y="297" font-size="14" font-weight="bold" fill="#FFFFFF">内网信任区</text>
+<path data-graph-role="edge" d="M 546 169 L 604 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="575" y="161" font-size="14" text-anchor="middle" fill="#37474F">页面下发</text>
+<path data-graph-role="edge" d="M 756 169 L 814 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="785" y="161" font-size="14" text-anchor="middle" fill="#37474F">API 请求</text>
+<path data-graph-role="edge" d="M 890 209 L 890.0 216.0 Q 890 223 883.0 223.0 L 471.0 223.0 Q 463 223 463.0 231.0 L 463 305" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" d="M 539 345 L 597 345" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="568" y="337" font-size="14" text-anchor="middle" fill="#37474F">鉴权</text>
+<path data-graph-role="edge" d="M 425 385 L 425.0 435.0 Q 425 443 433.0 443.0 L 462.0 443.0 Q 470 443 470.0 451.0 L 470 481" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="447" y="435" font-size="14" text-anchor="middle" fill="#37474F">读写</text>
+<path data-graph-role="edge" d="M 463 385 L 463.0 413.0 Q 463 421 471.0 421.0 L 672.0 421.0 Q 680 421 680.0 429.0 L 680 481" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="571" y="413" font-size="14" text-anchor="middle" fill="#37474F">读缓存</text>
+<path data-graph-role="edge" d="M 500 385 L 500.0 392.0 Q 500 399 507.0 399.0 L 882.0 399.0 Q 890 399 890.0 407.0 L 890 481" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<text x="695" y="391" font-size="14" text-anchor="middle" fill="#37474F">任务投递</text>
+<path data-graph-role="edge" d="M 966 528 L 1020.0 528.0 Q 1028 528 1028.0 520.0 L 1028.0 353.0 Q 1028 345 1020.0 345.0 L 973 345" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<text x="969" y="520" font-size="14" text-anchor="middle" fill="#37474F">消费</text>
+<rect data-graph-role="node" x="395" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
+<text x="470" y="163" font-size="16" text-anchor="middle" fill="#37474F">CDN</text>
+<text x="470" y="187" font-size="16" text-anchor="middle" fill="#37474F">静态资源分发</text>
+<rect data-graph-role="node" x="605" y="129" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="680" y="163" font-size="16" text-anchor="middle" fill="#263238">Web 前端</text>
+<text x="680" y="187" font-size="16" text-anchor="middle" fill="#263238">SPA</text>
+<rect data-graph-role="node" x="815" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
+<text x="890" y="163" font-size="16" text-anchor="middle" fill="#37474F">负载均衡</text>
+<text x="890" y="187" font-size="16" text-anchor="middle" fill="#37474F">HTTPS 终止</text>
+<rect data-graph-role="node" x="388" y="305" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="463" y="339" font-size="16" text-anchor="middle" fill="#263238">API 服务</text>
+<text x="463" y="363" font-size="16" text-anchor="middle" fill="#263238">REST · 无状态</text>
+<rect data-graph-role="node" x="598" y="305" width="150" height="80" rx="10" fill="#EDE7F6" stroke="#5E35B1" stroke-width="2"/>
+<text x="673" y="339" font-size="16" text-anchor="middle" fill="#311B92">认证中心</text>
+<text x="673" y="363" font-size="16" text-anchor="middle" fill="#311B92">JWT 签发/校验</text>
+<rect data-graph-role="node" x="808" y="305" width="164" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="890" y="339" font-size="16" text-anchor="middle" fill="#263238">异步 Worker</text>
+<text x="890" y="363" font-size="16" text-anchor="middle" fill="#263238">队列消费/附件处理</text>
+<path data-graph-role="node" d="M 395 493 A 75.0 12 0 0 1 545 493 L 545 563 A 75.0 12 0 0 1 395 563 Z" fill="#ECEFF1" stroke="#607D8B" stroke-width="2"/>
+<path d="M 395 493 A 75.0 12 0 0 0 545 493" fill="none" stroke="#607D8B" stroke-width="2"/>
+<text x="470" y="522" font-size="16" text-anchor="middle" fill="#263238">PostgreSQL</text>
+<text x="470" y="546" font-size="16" text-anchor="middle" fill="#263238">主从</text>
+<path data-graph-role="node" d="M 605 493 A 75.0 12 0 0 1 755 493 L 755 563 A 75.0 12 0 0 1 605 563 Z" fill="#ECEFF1" stroke="#607D8B" stroke-width="2"/>
+<path d="M 605 493 A 75.0 12 0 0 0 755 493" fill="none" stroke="#607D8B" stroke-width="2"/>
+<text x="680" y="522" font-size="16" text-anchor="middle" fill="#263238">Redis</text>
+<text x="680" y="546" font-size="16" text-anchor="middle" fill="#263238">缓存/会话</text>
+<rect data-graph-role="node" x="815" y="481" width="150" height="94" rx="4" fill="#ECEFF1" stroke="#6B7280" stroke-width="2"/>
+<path d="M 831 487 q 6 23 0 47" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<path d="M 845 487 q 6 23 0 47" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<path d="M 859 487 q 6 23 0 47" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<text x="890" y="522" font-size="16" text-anchor="middle" fill="#37474F">消息队列</text>
+<text x="890" y="546" font-size="16" text-anchor="middle" fill="#37474F">RabbitMQ</text>
+<line data-graph-role="decoration" x1="16" y1="661" x2="1344" y2="661" stroke="#CFD8DC" stroke-width="1"/>
+<rect x="24" y="665" width="20" height="16" rx="4" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/>
+<text x="52" y="678" font-size="13" fill="#546E7A">服务</text>
+<rect x="108.0" y="665" width="20" height="16" rx="4" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.5"/>
+<text x="136.0" y="678" font-size="13" fill="#546E7A">云/基础设施</text>
+<rect x="238.28" y="665" width="20" height="16" rx="4" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.5"/>
+<text x="266.28" y="678" font-size="13" fill="#546E7A">存储</text>
+<rect x="322.28" y="665" width="20" height="16" rx="4" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/>
+<text x="350.28" y="678" font-size="13" fill="#546E7A">前端</text>
+<rect x="406.28" y="665" width="20" height="16" rx="4" fill="#ECEFF1" stroke="#6B7280" stroke-width="1.5"/>
+<text x="434.28" y="678" font-size="13" fill="#546E7A">消息</text>
+<rect x="490.28" y="665" width="20" height="16" rx="4" fill="#EDE7F6" stroke="#5E35B1" stroke-width="1.5"/>
+<text x="518.28" y="678" font-size="13" fill="#546E7A">安全</text>
+</svg>

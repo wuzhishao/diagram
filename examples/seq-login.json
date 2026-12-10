@@ -1,0 +1,26 @@
+{
+  "diagram_type": "sequence",
+  "title": "用户登录时序",
+  "subtitle": "通用场景基线;alt=凭证校验分支;自环=本地会话处理",
+  "actors": [
+    { "id": "user", "label": ["用户浏览器"], "sem": "external" },
+    { "id": "web", "label": ["Web 前端"], "sem": "existing" },
+    { "id": "auth", "label": ["认证中心"], "sem": "existing" },
+    { "id": "store", "label": ["会话存储 Redis"], "sem": "existing" }
+  ],
+  "messages": [
+    { "from": "user", "to": "web", "sem": "sync", "label": "① 提交账号密码 接口:POST /login" },
+    { "from": "web", "to": "auth", "sem": "sync", "label": "② 校验凭证" },
+    { "from": "auth", "to": "store", "sem": "sync", "label": "③ 写会话 键:sess:{uid}" },
+    { "from": "store", "to": "auth", "sem": "return", "label": "④ OK(TTL 30m)" },
+    { "from": "auth", "to": "auth", "sem": "sync", "label": ["⑤ 签发访问令牌", "算法:JWT · RS256"] },
+    { "from": "auth", "to": "web", "sem": "return", "label": "⑥ 返回 token+刷新凭证" },
+    { "from": "web", "to": "user", "sem": "return", "label": "⑦ 登录成功,写入 HttpOnly Cookie" }
+  ],
+  "frames": [
+    { "label": "alt · 凭证正确分支", "actors": ["auth", "store"], "from_msg": 2, "to_msg": 5 }
+  ],
+  "notes": [
+    { "level": "info", "text": "凭证错误分支:auth 直接返回 401,不触达会话存储;连续 5 次失败锁定 10 分钟" }
+  ]
+}

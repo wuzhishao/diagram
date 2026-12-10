@@ -1,0 +1,140 @@
+{
+  "diagram_type": "lifecycle",
+  "title": "订单支付状态机",
+  "subtitle": "支付链路核心状态;重试上限 3 次后关单",
+  "states": [
+    {
+      "id": "s0",
+      "label": [
+        "创建订单"
+      ],
+      "kind": "initial"
+    },
+    {
+      "id": "s1",
+      "label": [
+        "待支付"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "sw",
+      "label": [
+        "等待支付回调",
+        "超时 2h"
+      ],
+      "kind": "wait"
+    },
+    {
+      "id": "sr",
+      "label": [
+        "支付重试",
+        "保留拉起参数"
+      ],
+      "kind": "retry"
+    },
+    {
+      "id": "sF",
+      "label": [
+        "已支付"
+      ],
+      "kind": "final",
+      "sem": "success"
+    },
+    {
+      "id": "se",
+      "label": [
+        "已关单"
+      ],
+      "kind": "error",
+      "sem": "error"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "下单成功"
+    },
+    {
+      "from": "s1",
+      "to": "sw",
+      "label": "调起支付"
+    },
+    {
+      "from": "sw",
+      "to": "sF",
+      "label": "回调成功"
+    },
+    {
+      "from": "sw",
+      "to": "sr",
+      "label": "失败/取消"
+    },
+    {
+      "from": "sr",
+      "to": "sw",
+      "label": "重试",
+      "kind": "back"
+    },
+    {
+      "from": "sw",
+      "to": "se",
+      "label": "超时关单"
+    },
+    {
+      "from": "sr",
+      "to": "se",
+      "label": "超 3 次"
+    }
+  ],
+  "notes": [
+    {
+      "level": "warn",
+      "text": "已支付为终态;退款走独立逆向流程,不在本图"
+    }
+  ],
+  "pins": {
+    "_meta": {
+      "sem_hash": "ce2a92b30b7e6142d52d4348c4d8fefb9b63fda406f9167352e700c91d02b6dd",
+      "renderer_version": "2.0.0-dev",
+      "diagram_type": "lifecycle"
+    },
+    "s0": {
+      "x": 570,
+      "y": 115,
+      "w": 40,
+      "h": 40
+    },
+    "s1": {
+      "x": 520,
+      "y": 239,
+      "w": 140,
+      "h": 56
+    },
+    "sw": {
+      "x": 520,
+      "y": 379,
+      "w": 140,
+      "h": 80
+    },
+    "sr": {
+      "x": 682,
+      "y": 543,
+      "w": 140,
+      "h": 80
+    },
+    "sF": {
+      "x": 358,
+      "y": 563,
+      "w": 40,
+      "h": 40
+    },
+    "se": {
+      "x": 470,
+      "y": 555,
+      "w": 140,
+      "h": 56
+    }
+  }
+}

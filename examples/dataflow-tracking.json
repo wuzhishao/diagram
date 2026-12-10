@@ -1,0 +1,30 @@
+{
+  "diagram_type": "dataflow",
+  "title": "订单埋点数据流",
+  "subtitle": "橙=本次改动链路(下单事件接入);队列=削峰",
+  "stages": [
+    { "id": "collect", "label": "采集" },
+    { "id": "gate", "label": "接入网关" },
+    { "id": "store", "label": "存储" },
+    { "id": "consume", "label": "消费" }
+  ],
+  "nodes": [
+    { "id": "app", "label": ["客户端 SDK", "批量上报"], "stage": "collect" },
+    { "id": "srv", "label": ["服务端埋点", "下单事件(新)"], "stage": "collect", "sem": "changed" },
+    { "id": "gw", "label": ["接入网关", "校验/归一"], "stage": "gate" },
+    { "id": "kafka", "label": ["消息队列", "削峰缓冲"], "stage": "gate" },
+    { "id": "es", "label": ["检索引擎", "明细查询"], "stage": "store" },
+    { "id": "lake", "label": ["数据湖", "原始事件"], "stage": "store" },
+    { "id": "rt", "label": ["实时看板", "下单转化漏斗"], "stage": "consume", "sem": "changed" },
+    { "id": "labeljob", "label": ["标签加工", "用户分层"], "stage": "consume" }
+  ],
+  "edges": [
+    { "from": "app", "to": "gw", "label": "HTTPS" },
+    { "from": "srv", "to": "gw", "label": "内网直发", "sem": "changed" },
+    { "from": "gw", "to": "kafka", "sem": "async" },
+    { "from": "kafka", "to": "lake", "sem": "async" },
+    { "from": "kafka", "to": "es", "sem": "async" },
+    { "from": "es", "to": "rt", "sem": "changed" },
+    { "from": "lake", "to": "labeljob", "label": "T+1 批", "sem": "async" }
+  ]
+}

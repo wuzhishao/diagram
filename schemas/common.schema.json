@@ -1,0 +1,7 @@
+{
+  "$comment": "共享约定(文档性质,各类型 schema 内联枚举):diagram_type 必填自描述;允许扩展字段(evidence/pins/layers/order 约束)不由 additionalProperties 封锁;sem 语义枚举统一 NODE_SEM/EDGE_SEM(见 scripts/lib/theme.py)",
+  "node_sem": ["changed", "decision", "error", "success", "existing", "external", "storage", "gateway", "queue"],
+  "edge_sem": ["changed", "sync", "async", "error", "changed_async"],
+  "evidence": {"kind": ["doc", "code", "table", "api"], "fields": ["kind", "path", "note"]},
+  "pins": {"_meta": ["sem_hash", "renderer_version", "diagram_type"], "note": "机器产物,人不得手写;删除 pins 字段即回全自动"}
+}

@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "swimlane",
+  "source_hash": "29685bbe8303654b363994032c128a6964613861620e6f20f468207d73578ffe",
+  "renderer_version": "2.0.0",
+  "pins_status": "recorded-only",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\swimlane-order-fulfillment.candidate.svg  canvas=1744x1204  nodes=12 edges=10"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-12-10T09:58:02",
+  "artifact": "examples\\swimlane-order-fulfillment.svg",
+  "artifact_hash": "3fbac7e052042fd2dc5e7e3a341dedc53c7c2bf2f66908dd5ee42cc56717fdcb"
+}

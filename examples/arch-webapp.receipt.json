@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "architecture",
+  "source_hash": "732b475f558375f43c191421a4d17bf5a81686ce8d3edfc98b8e33976e5b42e2",
+  "renderer_version": "2.0.0-dev",
+  "pins_status": "none",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\arch-webapp.candidate.svg  canvas=1360x635  components=9 connections=8  order=identity"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-10-10T16:21:10",
+  "artifact": "examples\\arch-webapp.svg",
+  "artifact_hash": "28ec6d028441ad0c45ef8756acd075faf5ad8a57b9fb4c448b892efb6488afea"
+}

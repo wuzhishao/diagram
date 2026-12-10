@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "lifecycle",
+  "source_hash": "aa1236682605fd93f5825c5a317beb588297297246ee899d0112d0135bb9ba3e",
+  "renderer_version": "2.0.0-dev",
+  "pins_status": "recorded-only",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\lifecycle-order-pay.candidate.svg  canvas=1180x773  states=6 transitions=7  order=identity"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-10-10T16:21:11",
+  "artifact": "examples\\lifecycle-order-pay.svg",
+  "artifact_hash": "58ee6cb3867f34838709f62fad948fba9548d38d06a0a01486cde6f6be73a8b9"
+}

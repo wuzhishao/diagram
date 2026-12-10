@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="616" viewBox="0 0 1180 616" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<defs>
+<marker id="msync" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#37474F"/></marker>
+</defs>
+<rect data-graph-role="background" x="0" y="0" width="1180" height="64" fill="#ECEFF1"/>
+<text x="590" y="32" font-size="22" text-anchor="middle" font-weight="bold" fill="#1A237E">请假审批流程(带回边)</text>
+<text x="590" y="54" font-size="13" text-anchor="middle" fill="#546E7A">驳回→员工修改→重新提交=回边循环;批准走 HR 备案主线</text>
+<path d="M 370 160 L 370 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path d="M 370 316 L 370 364" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="382" y="345" font-size="14" font-weight="bold" fill="#37474F">批准</text>
+<path d="M 516 262 L 720 262" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="618" y="252" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">驳回</text>
+<path d="M 1061 262 L 1060.5 262.0 Q 1060 262 1060.0 261.5 L 1060.0 190.0 Q 1060 182 1052.0 182.0 L 378.0 182.0 Q 370 182 370.0 190.0 L 370 207" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="715" y="252" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">重新提交</text>
+<path d="M 370 448 L 370 496" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<rect x="200" y="100" width="340" height="60" rx="30" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="370.0" y="126" font-size="16" text-anchor="middle" fill="#263238">开始:员工提交请假</text>
+<polygon points="370.0,208 510,262.0 370.0,316 230,262.0" fill="#FFF9C4" stroke="#F9A825" stroke-width="2"/>
+<text x="370.0" y="257" font-size="16" text-anchor="middle" font-weight="bold" fill="#263238">主管审批</text>
+<text x="370.0" y="281" font-size="16" text-anchor="middle" font-weight="bold" fill="#263238">通过?</text>
+<rect x="200" y="364" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="370.0" y="390" font-size="16" text-anchor="middle" fill="#263238">HR 备案</text>
+<text x="370.0" y="414" font-size="16" text-anchor="middle" fill="#263238">系统:hr/leave · 扣假额度</text>
+<rect x="720" y="220" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="890.0" y="246" font-size="16" text-anchor="middle" fill="#263238">员工修改申请</text>
+<text x="890.0" y="270" font-size="16" text-anchor="middle" fill="#263238">补充事由/调整日期</text>
+<rect x="200" y="496" width="340" height="60" rx="30" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="370.0" y="522" font-size="16" text-anchor="middle" fill="#1B5E20">结束:审批完成</text>
+</svg>

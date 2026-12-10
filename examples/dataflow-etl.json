@@ -1,0 +1,30 @@
+{
+  "diagram_type": "dataflow",
+  "title": "经营报表数据管道",
+  "subtitle": "源→清洗→仓库→消费;虚线=异步/批量",
+  "stages": [
+    { "id": "src", "label": "数据源" },
+    { "id": "etl", "label": "清洗转换" },
+    { "id": "dw", "label": "数仓" },
+    { "id": "use", "label": "消费" }
+  ],
+  "nodes": [
+    { "id": "mysql", "label": ["业务库 MySQL", "订单/用户"], "stage": "src" },
+    { "id": "logs", "label": ["行为日志", "客户端埋点"], "stage": "src" },
+    { "id": "clean", "label": ["清洗作业", "去重/补维"], "stage": "etl" },
+    { "id": "ods", "label": ["ODS 层", "原样落地"], "stage": "dw" },
+    { "id": "dwd", "label": ["DWD 明细层"], "stage": "dw" },
+    { "id": "ads", "label": ["ADS 指标层", "核心看板口径"], "stage": "dw" },
+    { "id": "bi", "label": ["BI 看板"], "stage": "use" },
+    { "id": "warn", "label": ["经营预警", "阈值订阅"], "stage": "use" }
+  ],
+  "edges": [
+    { "from": "mysql", "to": "clean", "label": "全量/增量" },
+    { "from": "logs", "to": "clean", "label": "采集" },
+    { "from": "clean", "to": "ods", "sem": "async" },
+    { "from": "ods", "to": "dwd", "label": "建模" },
+    { "from": "dwd", "to": "ads", "label": "聚合" },
+    { "from": "ads", "to": "bi" },
+    { "from": "ads", "to": "warn" }
+  ]
+}

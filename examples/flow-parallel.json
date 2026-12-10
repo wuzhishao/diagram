@@ -1,0 +1,21 @@
+{
+  "diagram_type": "flow",
+  "title": "内容发布流程(并行审核)",
+  "subtitle": "fork 粗横条=并行分支;join=汇合;两分支全部完成才发布",
+  "nodes": [
+    { "id": "start", "kind": "terminator", "label": ["开始:内容提交"] },
+    { "id": "fk", "kind": "fork", "label": ["并行处理"] },
+    { "id": "a", "kind": "process", "label": ["素材合规审核", "图片/视频/引用来源"], "col": "branch" },
+    { "id": "jn", "kind": "join", "label": ["全部通过"] },
+    { "id": "pub", "kind": "process", "label": ["正式发布", "渠道:站点+公众号"] },
+    { "id": "end1", "kind": "terminator", "label": ["结束"], "sem": "success" }
+  ],
+  "edges": [
+    { "from": "start", "to": "fk" },
+    { "from": "fk", "to": "a" },
+    { "from": "fk", "to": "jn" },
+    { "from": "a", "to": "jn" },
+    { "from": "jn", "to": "pub" },
+    { "from": "pub", "to": "end1" }
+  ]
+}

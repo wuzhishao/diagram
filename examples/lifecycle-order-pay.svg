@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="813" viewBox="0 0 1180 813" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<defs>
+<marker id="msync" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#37474F"/></marker>
+</defs>
+<rect data-graph-role="background" x="0" y="0" width="1180" height="60" fill="#ECEFF1"/>
+<text data-graph-role="decoration" x="24" y="38" font-size="26" font-weight="bold" fill="#263238">订单支付状态机</text>
+<text data-graph-role="decoration" x="24" y="84" font-size="14" fill="#607D8B">支付链路核心状态;重试上限 3 次后关单</text>
+<path data-graph-role="edge" d="M 590 155 L 590 239" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="590" y="147" font-size="14" text-anchor="middle" fill="#37474F">下单成功</text>
+<path data-graph-role="edge" d="M 590 296 L 590 378" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="590" y="288" font-size="14" text-anchor="middle" fill="#37474F">调起支付</text>
+<path data-graph-role="edge" d="M 555 459 L 555.0 466.0 Q 555 473 548.0 473.0 L 386.0 473.0 Q 378 473 378.0 481.0 L 378 563" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="466" y="451" font-size="14" text-anchor="middle" fill="#37474F">回调成功</text>
+<path data-graph-role="edge" d="M 625 459 L 625.0 509.0 Q 625 517 633.0 517.0 L 744.0 517.0 Q 752 517 752.0 525.0 L 752 543" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="688" y="451" font-size="14" text-anchor="middle" fill="#37474F">失败/取消</text>
+<path data-graph-role="edge" d="M 823 583 L 870.0 583.0 Q 878 583 878.0 575.0 L 878.0 427.0 Q 878 419 870.0 419.0 L 661 419" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="742" y="411" font-size="14" text-anchor="middle" fill="#37474F">重试</text>
+<path data-graph-role="edge" d="M 590 459 L 590.0 487.0 Q 590 495 582.0 495.0 L 548.0 495.0 Q 540 495 540.0 503.0 L 540 555" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="565" y="451" font-size="14" text-anchor="middle" fill="#37474F">超时关单</text>
+<path data-graph-role="edge" d="M 681 583 L 611 583" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text x="646" y="575" font-size="14" text-anchor="middle" fill="#37474F">超 3 次</text>
+<circle data-graph-role="node" cx="590" cy="135" r="13" fill="#37474F"/>
+<rect data-graph-role="node" x="520" y="239" width="140" height="56" rx="16" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="590" y="273" font-size="16" text-anchor="middle" fill="#263238">待支付</text>
+<rect data-graph-role="node" x="520" y="379" width="140" height="80" rx="16" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="590" y="413" font-size="16" text-anchor="middle" fill="#263238">等待支付回调</text>
+<text x="590" y="437" font-size="16" text-anchor="middle" fill="#263238">超时 2h</text>
+<rect data-graph-role="node" x="682" y="543" width="140" height="80" rx="16" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="752" y="577" font-size="16" text-anchor="middle" fill="#263238">支付重试</text>
+<text x="752" y="601" font-size="16" text-anchor="middle" fill="#263238">保留拉起参数</text>
+<circle cx="818" cy="547" r="11" fill="#FFF3E0" stroke="#E65100" stroke-width="1.5"/>
+<text x="818" y="552" font-size="13" text-anchor="middle" fill="#BF360C">⟲</text>
+<circle data-graph-role="node" cx="378" cy="583" r="18" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+<circle cx="378" cy="583" r="11" fill="#37474F"/>
+<rect data-graph-role="node" x="470" y="555" width="140" height="56" rx="16" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="540" y="589" font-size="16" text-anchor="middle" font-weight="bold" fill="#B71C1C">已关单</text>
+<line data-graph-role="decoration" x1="16" y1="775" x2="1164" y2="775" stroke="#CFD8DC" stroke-width="1"/>
+<circle cx="32" cy="787" r="7" fill="#37474F"/>
+<text x="52" y="792" font-size="13" fill="#546E7A">初始(实心圆)</text>
+<circle cx="170.84" cy="787" r="9" fill="#FFFFFF" stroke="#37474F" stroke-width="1.5"/><circle cx="170.84" cy="787" r="5" fill="#37474F"/>
+<text x="189.84" y="792" font-size="13" fill="#546E7A">终态(双圆)</text>
+<rect x="286.68" y="778" width="20" height="18" rx="6" fill="none" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="314.68" y="792" font-size="13" fill="#546E7A">等待(虚线框)</text>
+<rect x="424.52" y="778" width="20" height="18" rx="6" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/><text x="434.52" y="791" font-size="11" text-anchor="middle" fill="#BF360C">⟲</text>
+<text x="452.52" y="792" font-size="13" fill="#546E7A">重试(⟲徽章)</text>
+<rect x="556.64" y="778" width="20" height="18" rx="6" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/>
+<text x="584.64" y="792" font-size="13" fill="#546E7A">普通状态</text>
+</svg>

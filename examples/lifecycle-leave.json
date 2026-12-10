@@ -1,0 +1,134 @@
+{
+  "diagram_type": "lifecycle",
+  "title": "请假单状态机",
+  "subtitle": "双圆=终态;虚线框=等待;⟲=重试;实心圆=初始",
+  "states": [
+    {
+      "id": "s0",
+      "label": [
+        "提交"
+      ],
+      "kind": "initial"
+    },
+    {
+      "id": "s1",
+      "label": [
+        "待审批"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "sw",
+      "label": [
+        "等待审批人处理",
+        "超时 48h 自动提醒"
+      ],
+      "kind": "wait"
+    },
+    {
+      "id": "sr",
+      "label": [
+        "撤回重提"
+      ],
+      "kind": "retry"
+    },
+    {
+      "id": "sF",
+      "label": [
+        "已准假"
+      ],
+      "kind": "final",
+      "sem": "success"
+    },
+    {
+      "id": "se",
+      "label": [
+        "已驳回"
+      ],
+      "kind": "error",
+      "sem": "error"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "创建申请"
+    },
+    {
+      "from": "s1",
+      "to": "sw",
+      "label": "进入待办"
+    },
+    {
+      "from": "sw",
+      "to": "sF",
+      "label": "审批通过"
+    },
+    {
+      "from": "sw",
+      "to": "se",
+      "label": "审批驳回"
+    },
+    {
+      "from": "sw",
+      "to": "sr",
+      "label": "员工撤回"
+    },
+    {
+      "from": "sr",
+      "to": "s1",
+      "label": "重新提交",
+      "kind": "back"
+    }
+  ],
+  "notes": [
+    {
+      "level": "info",
+      "text": "撤回重提不保留原审批进度,按新单重新走审批"
+    }
+  ],
+  "pins": {
+    "_meta": {
+      "sem_hash": "82864bf070c813800fa85e4b587460b6fdbe01b4d9f9ea3c2f2a2715f44b8f27",
+      "renderer_version": "2.0.0-dev",
+      "diagram_type": "lifecycle"
+    },
+    "s0": {
+      "x": 570,
+      "y": 115,
+      "w": 40,
+      "h": 40
+    },
+    "s1": {
+      "x": 520,
+      "y": 239,
+      "w": 140,
+      "h": 56
+    },
+    "sw": {
+      "x": 507,
+      "y": 379,
+      "w": 165,
+      "h": 80
+    },
+    "sr": {
+      "x": 682,
+      "y": 543,
+      "w": 140,
+      "h": 56
+    },
+    "sF": {
+      "x": 358,
+      "y": 551,
+      "w": 40,
+      "h": 40
+    },
+    "se": {
+      "x": 470,
+      "y": 543,
+      "w": 140,
+      "h": 56
+    }
+  }
+}

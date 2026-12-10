@@ -1,0 +1,160 @@
+{
+  "diagram_type": "architecture",
+  "title": "内容平台 Web 应用架构",
+  "subtitle": "三层语义分层;紫色虚线=信任边界;圆柱=存储",
+  "layers": [
+    {
+      "id": "edge",
+      "label": "接入层"
+    },
+    {
+      "id": "app",
+      "label": "应用层"
+    },
+    {
+      "id": "data",
+      "label": "数据层"
+    }
+  ],
+  "components": [
+    {
+      "id": "cdn",
+      "type": "cloud",
+      "label": [
+        "CDN",
+        "静态资源分发"
+      ],
+      "layer": "edge"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": [
+        "Web 前端",
+        "SPA"
+      ],
+      "layer": "edge"
+    },
+    {
+      "id": "lb",
+      "type": "cloud",
+      "label": [
+        "负载均衡",
+        "HTTPS 终止"
+      ],
+      "layer": "edge"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": [
+        "API 服务",
+        "REST · 无状态"
+      ],
+      "layer": "app"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": [
+        "认证中心",
+        "JWT 签发/校验"
+      ],
+      "layer": "app"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": [
+        "异步 Worker",
+        "队列消费/附件处理"
+      ],
+      "layer": "app"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": [
+        "PostgreSQL",
+        "主从"
+      ],
+      "layer": "data"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": [
+        "Redis",
+        "缓存/会话"
+      ],
+      "layer": "data"
+    },
+    {
+      "id": "mq",
+      "type": "messagebus",
+      "label": [
+        "消息队列",
+        "RabbitMQ"
+      ],
+      "layer": "data"
+    }
+  ],
+  "connections": [
+    {
+      "from": "cdn",
+      "to": "web",
+      "label": "页面下发"
+    },
+    {
+      "from": "web",
+      "to": "lb",
+      "label": "API 请求"
+    },
+    {
+      "from": "lb",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "auth",
+      "label": "鉴权"
+    },
+    {
+      "from": "api",
+      "to": "pg",
+      "label": "读写"
+    },
+    {
+      "from": "api",
+      "to": "cache",
+      "label": "读缓存"
+    },
+    {
+      "from": "api",
+      "to": "mq",
+      "label": "任务投递",
+      "sem": "async"
+    },
+    {
+      "from": "mq",
+      "to": "worker",
+      "label": "消费",
+      "sem": "async"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "tz",
+      "label": "内网信任区",
+      "kind": "trust-zone",
+      "wraps": [
+        "api",
+        "auth",
+        "worker",
+        "pg",
+        "cache",
+        "mq"
+      ]
+    }
+  ]
+}

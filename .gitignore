@@ -1,0 +1,15 @@
+# 运行时产物与编辑器备份
+__pycache__/
+*.pyc
+*_bat
+*.candidate.svg
+
+# 本地回归基线(不随公开仓库发布,仅保留在本机参与全量回归)
+examples/payment.*
+examples/flow-payment.svg
+examples/seq-payment.*
+examples/seq-payment-callback.*
+examples/seq-label-operands.*
+examples/seq-clearance.*
+examples/arch-order-chain.*
+examples/seq-login.receipt.json

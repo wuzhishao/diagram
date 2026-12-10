@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "required": ["diagram_type", "title", "components", "connections"],
+  "properties": {
+    "diagram_type": {"type": "string", "enum": ["architecture"]},
+    "title": {"type": "string", "minItems": 1},
+    "subtitle": {"type": "string"},
+    "layers": {"type": "array", "maxItems": 6, "items": {"type": "object", "required": ["id", "label"], "properties": {
+      "id": {"type": "string"}, "label": {"type": "string"}
+    }}},
+    "components": {"type": "array", "minItems": 2, "maxItems": 20, "items": {"type": "object", "required": ["id", "type", "label"], "properties": {
+      "id": {"type": "string", "pattern": "^[A-Za-z\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff-]*$"},
+      "type": {"type": "string", "enum": ["frontend", "backend", "database", "cloud", "security", "messagebus", "external"]},
+      "label": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+      "layer": {"type": ["string", "null"]},
+      "sem": {"type": "string", "enum": ["changed", "decision", "error", "success", "existing", "external", "storage", "gateway", "queue"]},
+      "evidence": {"type": "array"}
+    }}},
+    "connections": {"type": "array", "items": {"type": "object", "required": ["from", "to"], "properties": {
+      "from": {"type": "string"}, "to": {"type": "string"},
+      "label": {"type": "string"},
+      "sem": {"type": "string", "enum": ["sync", "changed", "async", "error"]},
+      "kind": {"type": "string", "enum": ["back"]}
+    }}},
+    "boundaries": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["id", "label", "kind", "wraps"], "properties": {
+      "id": {"type": "string"}, "label": {"type": "string"},
+      "kind": {"type": "string", "enum": ["region", "trust-zone"]},
+      "wraps": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+    }}},
+    "constraints": {"type": "array", "items": {"type": "object", "required": ["type", "a", "b"], "properties": {
+      "type": {"type": "string", "enum": ["below", "sameRow"]},
+      "a": {"type": "string"}, "b": {"type": "string"}
+    }}},
+    "notes": {"type": "array"},
+    "pins": {"type": "object"}
+  }
+}

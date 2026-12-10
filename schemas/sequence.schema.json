@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": ["diagram_type", "title", "actors", "messages"],
+  "properties": {
+    "diagram_type": {"type": "string", "enum": ["sequence"]},
+    "title": {"type": "string", "minItems": 1},
+    "subtitle": {"type": "string"},
+    "actors": {"type": "array", "minItems": 2, "maxItems": 8, "items": {"type": "object", "required": ["id", "label"], "properties": {
+      "id": {"type": "string", "pattern": "^[A-Za-z\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff-]*$"},
+      "label": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+      "sem": {"type": "string", "enum": ["existing", "external"]},
+      "evidence": {"type": "array"}
+    }}},
+    "messages": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["from", "to"], "properties": {
+      "from": {"type": "string"}, "to": {"type": "string"},
+      "sem": {"type": "string", "enum": ["sync", "return", "decision", "changed", "changed_async", "error"]},
+      "label": {"type": ["string", "array"]}
+    }}},
+    "frames": {"type": "array", "items": {"type": "object", "required": ["label", "actors", "from_msg", "to_msg"], "properties": {
+      "label": {"type": "string"}, "actors": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+      "from_msg": {"type": "integer", "minimum": 0}, "to_msg": {"type": "integer", "minimum": 0},
+      "operands": {"type": "array", "items": {"type": "object", "required": ["guard", "from_msg", "to_msg"], "properties": {
+        "guard": {"type": "string", "minLength": 1},
+        "from_msg": {"type": "integer", "minimum": 0},
+        "to_msg": {"type": "integer", "minimum": 0}
+      }}}
+    }}},
+    "notes": {"type": "array"},
+    "pins": {"type": "object"}
+  }
+}

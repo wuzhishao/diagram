@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "flow",
+  "source_hash": "be3ed88029311eac4a131f820d9fd33f10ae3c76cf6596a33f5173db9fcfa1e9",
+  "renderer_version": "2.0.0-dev",
+  "pins_status": "none",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\flow-parallel.candidate.svg  canvas=1180x580  nodes=6 edges=6"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-10-10T16:27:56",
+  "artifact": "examples\\flow-parallel.svg",
+  "artifact_hash": "31fa05365139dba4331d03d3fad71fb56265e66f9814388f10f8a545adb46a26"
+}

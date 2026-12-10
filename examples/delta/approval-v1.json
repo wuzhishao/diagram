@@ -1,0 +1,18 @@
+{
+  "diagram_type": "flow",
+  "title": "请假审批流程 v1",
+  "nodes": [
+    { "id": "start", "kind": "terminator", "label": ["开始:提交请假"] },
+    { "id": "d1", "kind": "decision", "label": ["主管审批", "通过?"], "sem": "decision" },
+    { "id": "hr", "kind": "process", "label": ["HR 纸质登记"] },
+    { "id": "fix", "kind": "process", "label": ["员工修改申请"], "col": "branch" },
+    { "id": "end1", "kind": "terminator", "label": ["结束"], "sem": "success" }
+  ],
+  "edges": [
+    { "from": "start", "to": "d1" },
+    { "from": "d1", "to": "hr", "label": "批准" },
+    { "from": "d1", "to": "fix", "label": "驳回" },
+    { "from": "fix", "to": "d1", "kind": "back", "label": "重新提交" },
+    { "from": "hr", "to": "end1" }
+  ]
+}

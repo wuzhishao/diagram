@@ -1,0 +1,8 @@
+{
+  "skill": "diagram",
+  "version": "2.0.0",
+  "baseline": "1.2.0",
+  "schema_version": 1,
+  "updated": "2026-11-11",
+  "note": "版本单真相文件;SKILL.md frontmatter 读取此版本。dev 阶段结束转正式。前身名与演进见 docs/DESIGN.md。"
+}

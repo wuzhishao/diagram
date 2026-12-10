@@ -1,0 +1,19 @@
+{
+  "diagram_type": "flow",
+  "title": "请假审批流程(带回边)",
+  "subtitle": "驳回→员工修改→重新提交=回边循环;批准走 HR 备案主线",
+  "nodes": [
+    { "id": "start", "kind": "terminator", "label": ["开始:员工提交请假"] },
+    { "id": "d1", "kind": "decision", "label": ["主管审批", "通过?"], "sem": "decision" },
+    { "id": "hr", "kind": "process", "label": ["HR 备案", "系统:hr/leave · 扣假额度"] },
+    { "id": "fix", "kind": "process", "label": ["员工修改申请", "补充事由/调整日期"], "col": "branch" },
+    { "id": "end1", "kind": "terminator", "label": ["结束:审批完成"], "sem": "success" }
+  ],
+  "edges": [
+    { "from": "start", "to": "d1" },
+    { "from": "d1", "to": "hr", "label": "批准" },
+    { "from": "d1", "to": "fix", "label": "驳回" },
+    { "from": "fix", "to": "d1", "kind": "back", "label": "重新提交" },
+    { "from": "hr", "to": "end1" }
+  ]
+}

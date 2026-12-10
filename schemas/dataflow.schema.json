@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "required": ["diagram_type", "title", "stages", "nodes", "edges"],
+  "properties": {
+    "diagram_type": {"type": "string", "enum": ["dataflow"]},
+    "title": {"type": "string", "minItems": 1},
+    "subtitle": {"type": "string"},
+    "stages": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"type": "object", "required": ["id", "label"], "properties": {
+      "id": {"type": "string"}, "label": {"type": "string"}
+    }}},
+    "nodes": {"type": "array", "minItems": 2, "maxItems": 18, "items": {"type": "object", "required": ["id", "label", "stage"], "properties": {
+      "id": {"type": "string", "pattern": "^[A-Za-z\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff-]*$"},
+      "label": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+      "stage": {"type": "string"},
+      "sem": {"type": "string", "enum": ["changed", "error", "success", "existing", "external", "storage"]},
+      "evidence": {"type": "array"}
+    }}},
+    "edges": {"type": "array", "items": {"type": "object", "required": ["from", "to"], "properties": {
+      "from": {"type": "string"}, "to": {"type": "string"},
+      "label": {"type": "string"},
+      "sem": {"type": "string", "enum": ["sync", "changed", "async"]}
+    }}},
+    "notes": {"type": "array"},
+    "pins": {"type": "object"}
+  }
+}

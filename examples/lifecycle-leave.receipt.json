@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "lifecycle",
+  "source_hash": "82864bf070c813800fa85e4b587460b6fdbe01b4d9f9ea3c2f2a2715f44b8f27",
+  "renderer_version": "2.0.0-dev",
+  "pins_status": "none",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\lifecycle-leave.candidate.svg  canvas=1180x749  states=6 transitions=6  order=identity"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-10-10T16:21:11",
+  "artifact": "examples\\lifecycle-leave.svg",
+  "artifact_hash": "42adea07c5491e0cd6caa9bc4eb5629f287665d4d1864bc3c89b52de3b0a94e3"
+}

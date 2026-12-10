@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "diagram_type": "flow",
+  "v1_sem_hash": "30b18792511e7a0b760d1283841ecd87c006ce7d676e594901bed2bacc2d620e",
+  "v2_sem_hash": "92f2cf835808d72959fbb16e97bb0cae4e2b135180d95470a27a710183ceca61",
+  "summary": {
+    "added": 1,
+    "removed": 1,
+    "changed": 1,
+    "moved": 0,
+    "edges_added": 2,
+    "edges_removed": 3,
+    "edges_changed": 0
+  },
+  "detail": {
+    "added": [
+      "cc"
+    ],
+    "removed": [
+      "fix"
+    ],
+    "changed": [
+      "hr"
+    ],
+    "moved": [],
+    "edges_added": [
+      "cc->end1",
+      "hr->cc"
+    ],
+    "edges_removed": [
+      "d1->fix",
+      "fix->d1",
+      "hr->end1"
+    ],
+    "edges_changed": []
+  },
+  "artifact": "examples\\delta\\approval-delta.svg",
+  "artifact_hash": "bdfab27cab2185a405cf020d10c798ca32f8559c9d77d1080325b8bca6c6dbb5"
+}

@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "diagram_type": "dataflow",
+  "source_hash": "b6a37efa4e0fcb2933ed2c3da90752f0562456ec76395e72aa551c66f9ffefa3",
+  "renderer_version": "2.0.0-dev",
+  "pins_status": "none",
+  "draft": false,
+  "gates": [
+    {
+      "name": "schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "render",
+      "ok": true,
+      "detail": "OK examples\\dataflow-tracking.candidate.svg  canvas=1200x485  stages=4 nodes=8 edges=7"
+    },
+    {
+      "name": "check",
+      "ok": true,
+      "detail": "{}"
+    }
+  ],
+  "candidates": null,
+  "timestamp": "2026-10-10T16:21:12",
+  "artifact": "examples\\dataflow-tracking.svg",
+  "artifact_hash": "bb155f048eb71b8a4140098efd59728a28b23e8b8439fbea79018c1477c43901"
+}
