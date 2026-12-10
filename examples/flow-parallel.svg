@@ -6,9 +6,9 @@
 <text x="590" y="32" font-size="22" text-anchor="middle" font-weight="bold" fill="#1A237E">内容发布流程(并行审核)</text>
 <text x="590" y="54" font-size="13" text-anchor="middle" fill="#546E7A">fork 粗横条=并行分支;join=汇合;两分支全部完成才发布</text>
 <path d="M 370 160 L 370 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 370 220 L 370 172" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path d="M 540 214 L 720 214" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path d="M 370 220 L 370 268" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 890 256 L 370 268" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path d="M 890 256 L 890.0 266.0 Q 890 274 882.0 274.0 L 540 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path d="M 370 280 L 370 328" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path d="M 370 412 L 370 460" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <rect x="200" y="100" width="340" height="60" rx="30" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>

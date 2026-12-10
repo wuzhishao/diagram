@@ -101,6 +101,19 @@ def autowrap(text, max_w, size):
         lines.append(cur)
     return lines if all(text_width(l, size) <= max_w for l in lines) else None
 
+def edge_geometry_errors(pts):
+    """连线几何守卫:每一段必须水平或竖直(规范反模式:斜线连线)。返回错误列表,空=通过。"""
+    return [f"non-orthogonal: 线段 ({x1},{y1})->({x2},{y2}) 是斜线"
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]) if x1 != x2 and y1 != y2]
+
+def on_node_boundary(p, nd, tol=6.5):
+    """端点是否落在节点边界上(容差 6.5:兼容菱形右顶点外 6px 起笔、回边右出 1px 的既有画法)。"""
+    x, y = p
+    inside = nd["x"] - tol <= x <= nd["x"] + nd["w"] + tol and nd["y"] - tol <= y <= nd["y"] + nd["h"] + tol
+    on_edge = (min(abs(x - nd["x"]), abs(x - nd["x"] - nd["w"])) <= tol
+               or min(abs(y - nd["y"]), abs(y - nd["y"] - nd["h"])) <= tol)
+    return inside and on_edge
+
 NODE_MAX_W = 520
 
 class FlowRenderer:
@@ -187,6 +200,13 @@ class FlowRenderer:
         for e in self.d["edges"]:
             pts = self.route(e)
             s, t = self.nodes[e["from"]], self.nodes[e["to"]]
+            # 几何守卫:连线必须正交(斜线=规范反模式),端点必须落在源/目标边界上
+            for msg in edge_geometry_errors(pts):
+                self.errors.append(f"{msg} (边 {e['from']}->{e['to']})")
+            if not on_node_boundary(pts[0], s):
+                self.errors.append(f"edge-anchor: 边 {e['from']}->{e['to']} 起点 {pts[0]} 不在源节点 {e['from']} 边界上")
+            if not on_node_boundary(pts[-1], t):
+                self.errors.append(f"edge-anchor: 边 {e['from']}->{e['to']} 终点 {pts[-1]} 不在目标节点 {e['to']} 边界上")
             for o in self.d["nodes"]:
                 if o["id"] in (s["id"], t["id"]):
                     continue
@@ -199,17 +219,37 @@ class FlowRenderer:
                     if y1 == y2 and r[1] <= y1 <= r[1] + r[3] and not (max(x1, x2) < r[0] or min(x1, x2) > r[0] + r[2]):
                         self.errors.append(f"collision: 边 {e['from']}->{e['to']} 穿过节点 {o['id']}")
 
+    def _route_bar(self, s, t):
+        """fork/join 粗横条相关连线(一律正交)。
+
+        同列(主链):源底中 → 目标顶中(竖直)。
+        跨列:粗条右端水平出;分支节点按相对位置底出下行 / 左侧水平出 / 顶出上行,进粗条右端。
+        """
+        s_cx, t_cx = int(s["x"] + s["w"] / 2), int(t["x"] + t["w"] / 2)
+        s_cy, t_cy = int(s["y"] + s["h"] / 2), int(t["y"] + t["h"] / 2)
+        if s_cx == t_cx:
+            return [(s_cx, int(s["y"] + s["h"])), (t_cx, int(t["y"]))]
+        s_right, t_right = int(s["x"] + s["w"]), int(t["x"] + t["w"])
+        if s["kind"] in ("fork", "join"):
+            # 粗条 → 另一列节点:节点覆盖粗条中线 → 水平直连其左侧;否则经列间通道折一次进左侧中部
+            if t["y"] <= s_cy <= t["y"] + t["h"]:
+                return [(s_right, s_cy), (int(t["x"]), s_cy)]
+            mid_x = int((s_right + t["x"]) / 2)
+            return [(s_right, s_cy), (mid_x, s_cy), (mid_x, t_cy), (int(t["x"]), t_cy)]
+        # 另一列节点 → 粗条
+        if s["y"] + s["h"] <= t_cy:      # 节点整体在粗条中线上方:底出下行,左行进粗条右端
+            return [(s_cx, int(s["y"] + s["h"])), (s_cx, t_cy), (t_right, t_cy)]
+        if s["y"] <= t_cy:               # 粗条中线落在节点高度范围内:左侧水平出,直进粗条右端
+            return [(int(s["x"]), t_cy), (t_right, t_cy)]
+        return [(s_cx, int(s["y"])), (s_cx, t_cy), (t_right, t_cy)]  # 节点整体在中线下方:顶出上行
+
     def route(self, e):
         s, t = self.nodes[e["from"]], self.nodes[e["to"]]
         sy, ty = s["y"] + s["h"] / 2, t["y"] + t["h"] / 2
 
-        # --- v2 fork/join:水平出/进(粗条节点全宽连线;先于自动回边,fork→join 上行直连合法) ---
-        if s["kind"] in ("fork", "join"):
-            return [(int(s["x"] + s["w"] / 2), int(s["y"] + s["h"])),
-                    (int(s["x"] + s["w"] / 2), int(t["y"]))]
-        if t["kind"] in ("fork", "join"):
-            return [(int(s["x"] + s["w"] / 2), int(s["y"] + s["h"])),
-                    (int(t["x"] + t["w"] / 2), int(t["y"]))]
+        # --- v2 fork/join:同列竖连(主链);跨列正交(粗条右端↔分支列);先于自动回边 ---
+        if s["kind"] in ("fork", "join") or t["kind"] in ("fork", "join"):
+            return self._route_bar(s, t)
 
         # --- v2 回边(kind=back 或自动识别上行边):源右出→右通道→上→目标右进 ---
         if e.get("kind") == "back" or t["y"] < s["y"]:

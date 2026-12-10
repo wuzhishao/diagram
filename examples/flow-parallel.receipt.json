@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "flow",
   "source_hash": "be3ed88029311eac4a131f820d9fd33f10ae3c76cf6596a33f5173db9fcfa1e9",
-  "renderer_version": "2.0.0-dev",
+  "renderer_version": "2.0.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -23,7 +23,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:27:56",
+  "timestamp": "2026-12-10T13:41:53",
   "artifact": "examples\\flow-parallel.svg",
-  "artifact_hash": "31fa05365139dba4331d03d3fad71fb56265e66f9814388f10f8a545adb46a26"
+  "artifact_hash": "997e6fc49f203ed38bcbdce3f8aa9cecb166b085bc8f4f292c1402b5f19da1fa"
 }
