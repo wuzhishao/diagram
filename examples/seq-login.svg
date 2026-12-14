@@ -8,35 +8,35 @@
 <rect data-graph-role="background" x="0" y="0" width="1768" height="60" fill="#ECEFF1"/>
 <text x="884" y="30" font-size="22" text-anchor="middle" font-weight="bold" fill="#1A237E">用户登录时序</text>
 <text x="884" y="52" font-size="13" text-anchor="middle" fill="#546E7A">通用场景基线;alt=凭证校验分支;自环=本地会话处理</text>
-<rect x="160" y="80" width="240" height="48" rx="8" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2" stroke-dasharray="5,3"/>
+<rect data-graph-role="node" data-node-id="user" data-shape="lifeline" x="160" y="80" width="240" height="48" rx="8" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2" stroke-dasharray="5,3"/>
 <text x="280" y="110" font-size="15" text-anchor="middle" font-weight="bold" fill="#37474F">用户浏览器</text>
-<line x1="280" y1="128" x2="280" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
-<rect x="540" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<line data-graph-role="decoration" data-lifeline-of="user" x1="280" y1="128" x2="280" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
+<rect data-graph-role="node" data-node-id="web" data-shape="lifeline" x="540" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="660" y="110" font-size="15" text-anchor="middle" font-weight="bold" fill="#263238">Web 前端</text>
-<line x1="660" y1="128" x2="660" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
-<rect x="920" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<line data-graph-role="decoration" data-lifeline-of="web" x1="660" y1="128" x2="660" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
+<rect data-graph-role="node" data-node-id="auth" data-shape="lifeline" x="920" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1040" y="110" font-size="15" text-anchor="middle" font-weight="bold" fill="#263238">认证中心</text>
-<line x1="1040" y1="128" x2="1040" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
-<rect x="1300" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<line data-graph-role="decoration" data-lifeline-of="auth" x1="1040" y1="128" x2="1040" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
+<rect data-graph-role="node" data-node-id="store" data-shape="lifeline" x="1300" y="80" width="240" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1420" y="110" font-size="15" text-anchor="middle" font-weight="bold" fill="#263238">会话存储 Redis</text>
-<line x1="1420" y1="128" x2="1420" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
+<line data-graph-role="decoration" data-lifeline-of="store" x1="1420" y1="128" x2="1420" y2="713" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>
 <rect data-graph-role="decoration" x="746" y="287" width="744" height="280" rx="6" fill="#FFF9C4" fill-opacity="0.3" stroke="#F9A825" stroke-width="1.6" stroke-dasharray="6,4"/>
 <polygon points="746,287 880,287 892,301 892,315 746,315" fill="#F9A825" fill-opacity="0.85" stroke="#F9A825" stroke-width="1"/>
 <text x="760" y="306" font-size="14" font-weight="bold" fill="#4E342E">alt · 凭证正确分支</text>
-<path data-graph-role="edge" data-edge-id="m0" d="M 286 196 L 654 196" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="m0" data-source="user" data-target="web" d="M 286 196 L 654 196" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text data-graph-role="label" data-graph-bounds="358.0 175.0 582.0 190.0" x="470" y="186" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">① 提交账号密码 接口:POST /login</text>
-<path data-graph-role="edge" data-edge-id="m1" d="M 666 252 L 1034 252" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="m1" data-source="web" data-target="auth" d="M 666 252 L 1034 252" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text data-graph-role="label" data-graph-bounds="812.6 231.0 887.4 246.0" x="850" y="242" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">② 校验凭证</text>
-<path data-graph-role="edge" data-edge-id="m2" d="M 1046 352 L 1414 352" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="m2" data-source="auth" data-target="store" d="M 1046 352 L 1414 352" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text data-graph-role="label" data-graph-bounds="1151.7 331.0 1308.3 346.0" x="1230" y="342" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">③ 写会话 键:sess:{uid}</text>
-<path data-graph-role="edge" data-edge-id="m3" d="M 1414 408 L 1046 408" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
+<path data-graph-role="edge" data-edge-id="m3" data-source="store" data-target="auth" d="M 1414 408 L 1046 408" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
 <text data-graph-role="label" data-graph-bounds="1176.2 387.0 1283.8 402.0" x="1230" y="398" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">④ OK(TTL 30m)</text>
-<path data-graph-role="edge" data-edge-id="m4" d="M 1048 464 L 1080.0 464.0 Q 1088 464 1088.0 472.0 L 1088.0 472.0 Q 1088 480 1080.0 480.0 L 1052 480" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="m4" data-source="auth" data-target="auth" d="M 1048 464 L 1080.0 464.0 Q 1088 464 1088.0 472.0 L 1088.0 472.0 Q 1088 480 1080.0 480.0 L 1052 480" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text data-graph-role="label" data-graph-bounds="1102.0 457.0 1204.8 472.0" x="1102" y="468" font-size="14" text-anchor="start" font-weight="normal" fill="#37474F">⑤ 签发访问令牌</text>
 <text data-graph-role="label" data-graph-bounds="1102.0 475.0 1228.3 490.0" x="1102" y="486" font-size="14" text-anchor="start" font-weight="normal" fill="#37474F">算法:JWT · RS256</text>
-<path data-graph-role="edge" data-edge-id="m5" d="M 1034 527 L 666 527" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
+<path data-graph-role="edge" data-edge-id="m5" data-source="auth" data-target="web" d="M 1034 527 L 666 527" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
 <text data-graph-role="label" data-graph-bounds="774.3 506.0 925.7 521.0" x="850" y="517" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">⑥ 返回 token+刷新凭证</text>
-<path data-graph-role="edge" data-edge-id="m6" d="M 654 663 L 286 663" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
+<path data-graph-role="edge" data-edge-id="m6" data-source="web" data-target="user" d="M 654 663 L 286 663" fill="none" stroke="#37474F" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#mreturn)"/>
 <text data-graph-role="label" data-graph-bounds="360.2 642.0 579.8 657.0" x="470" y="653" font-size="14" text-anchor="middle" font-weight="normal" fill="#37474F">⑦ 登录成功,写入 HttpOnly Cookie</text>
 <rect x="90" y="739" width="1588" height="36" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.2"/>
 <rect x="90" y="739" width="4" height="36" rx="2" fill="#1565C0"/>

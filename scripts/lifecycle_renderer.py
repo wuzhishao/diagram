@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -18,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.candidate_scorer import best as best_order  # noqa: E402
 from lib.geometry import path_hits_rect, rounded_path  # noqa: E402
-from lib.ortho_router import hit_report, route_all  # noqa: E402
+from lib.geometry_contract import GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
+from lib.ortho_router import route_all  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
 
@@ -153,8 +155,8 @@ class LifecycleRenderer:
                 self.routes[str(i)] = [(int(s["x"] + s["w"]), cyv), (int(s["x"] + s["w"]) + 26, cyv),
                                        (int(s["x"] + s["w"]) + 26, int(s["y"]) - 16),
                                        (int(s["x"] + s["w"] / 2), int(s["y"]) - 16), (int(s["x"] + s["w"] / 2), int(s["y"]) - 1)]
-        for p in hit_report(self.nodes, self.routes, trans):
-            self.errors.append(f"collision: {p}")
+        self._snap_circle_exit()   # 初始圆点的出边从圆的真实下缘起笔(盒底起笔会悬空 7px)
+        self.repair_routes()       # 几何契约检查 + 自动修复;修不好的照常输出,由 finalize 拒绝交付
         # text-fit
         for s in states:
             if s["kind"] in ("initial", "final"):
@@ -162,6 +164,41 @@ class LifecycleRenderer:
             for t in s["label"]:
                 if text_width(t, CFG["font_body"]) > s["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 状态{s['id']} 文字超宽: {t}")
+
+    def _snap_circle_exit(self):
+        """初始圆点的出边从圆的真实下缘起笔(留 1px):布局盒 40×40 比圆(r=13)大,从盒底起笔会悬空 7px。
+
+        起点不得落进圆的外接矩形(fireworks 按外接矩形判碰撞):出边多于一条时锚点沿底边等分、x 偏离圆心,
+        圆弧上的点会落在外接矩形内部——这时改从外接矩形的下缘起笔。
+        """
+        for i, t in enumerate(self.d.get("transitions", [])):
+            s, pts = self.nodes[t["from"]], self.routes.get(str(i))
+            if not pts or len(pts) < 2 or s["kind"] != "initial" or pts[0][0] != pts[1][0]:
+                continue
+            dx = pts[0][0] - (s["x"] + s["w"] / 2)
+            cy = s["y"] + s["h"] / 2
+            pts[0] = (pts[0][0], max(int(cy + math.sqrt(max(0.0, 169 - dx * dx)) + 1), int(cy + 13)))
+
+    def geometry_model(self):
+        """把布局与路由装进几何模型(契约检查与自动修复用)。连线 id = routes 的键(定义序号)。"""
+        model = GeometryModel("lifecycle", canvas=(CFG["W"], self.H + 40))
+        for s in self.d["states"]:
+            if s["kind"] in ("initial", "final"):
+                shape = Shape.circle(s["x"] + s["w"] / 2, s["y"] + s["h"] / 2, 13 if s["kind"] == "initial" else 18)
+            else:
+                shape = Shape.rect(s["x"], s["y"], s["w"], s["h"])
+            model.add_node(GNode(s["id"], shape))
+        for i, t in enumerate(self.d.get("transitions", [])):
+            if self.routes.get(str(i)):
+                model.add_edge(GEdge(str(i), t["from"], t["to"], list(self.routes[str(i)])))
+        return model
+
+    def repair_routes(self):
+        """几何契约检查 + 自动修复(每条连线最多 2 次,只动连线);修不好的照常输出,由 finalize 拒绝交付。"""
+        model = self.geometry_model()
+        self.repair_log = repair_all(model)
+        for gedge in model.edges:
+            self.routes[gedge.id] = gedge.pts
 
     def d_raw(self, s):
         return s
@@ -192,7 +229,7 @@ class LifecycleRenderer:
                 continue
             sem = EDGE_SEM.get(t.get("sem", "sync"), EDGE_SEM["sync"])
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
-            add(f'<path data-graph-role="edge" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{t.get("sem", "sync")})"/>')
+            add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(t["from"])}" data-target="{svg_attr(t["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{t.get("sem", "sync")})"/>')
             label = t.get("label")
             if label:
                 lx = (pts[0][0] + pts[-1][0]) / 2
@@ -205,14 +242,14 @@ class LifecycleRenderer:
             st = NODE_SEM.get(s.get("sem", "existing"), NODE_SEM["existing"])
             cx, cyv = s["x"] + s["w"] / 2, s["y"] + s["h"] / 2
             if s["kind"] == "initial":
-                add(f'<circle data-graph-role="node" cx="{int(cx)}" cy="{int(cyv)}" r="13" fill="#37474F"/>')
+                add(f'<circle data-graph-role="node" data-node-id="{svg_attr(s["id"])}" data-shape="circle" cx="{int(cx)}" cy="{int(cyv)}" r="13" fill="#37474F"/>')
                 continue
             if s["kind"] == "final":
-                add(f'<circle data-graph-role="node" cx="{int(cx)}" cy="{int(cyv)}" r="18" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>')
+                add(f'<circle data-graph-role="node" data-node-id="{svg_attr(s["id"])}" data-shape="circle" cx="{int(cx)}" cy="{int(cyv)}" r="18" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>')
                 add(f'<circle cx="{int(cx)}" cy="{int(cyv)}" r="11" fill="#37474F"/>')
                 continue
             dash = ' stroke-dasharray="6,4"' if s["kind"] == "wait" else ""
-            add(f'<rect data-graph-role="node" x="{s["x"]}" y="{s["y"]}" width="{s["w"]}" height="{s["h"]}" rx="16" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"{dash}/>')
+            add(f'<rect data-graph-role="node" data-node-id="{svg_attr(s["id"])}" data-shape="rect" x="{s["x"]}" y="{s["y"]}" width="{s["w"]}" height="{s["h"]}" rx="16" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"{dash}/>')
             for i, t in enumerate(s["label"]):
                 ty = s["y"] + CFG["pad_v"] / 2 + (i + 0.75) * CFG["line_h"]
                 add(f'<text x="{int(cx)}" y="{int(ty)}" font-size="{CFG["font_body"]}" text-anchor="middle"{" font-weight=\"bold\"" if st["bold"] else ""} fill="{st["text"]}">{t}</text>')
@@ -268,6 +305,7 @@ def main():
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {s["id"]: {"x": s["x"], "y": s["y"], "w": s["w"], "h": s["h"]} for s in d["states"]}
+        dump["_repair"] = r.repair_log  # 修复记录随布局导出传给 finalize(它不是布局坐标)
         Path(args.layout_dump).write_text(json.dumps(dump, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK {args.output}  canvas={CFG['W']}x{r.H}  states={len(d['states'])} transitions={len(d.get('transitions', []))}  order={r.candidates_report['chosen']}")
     for w in r.warnings:

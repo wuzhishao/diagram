@@ -5,24 +5,24 @@
 <rect data-graph-role="background" x="0" y="0" width="1180" height="64" fill="#ECEFF1"/>
 <text x="590" y="32" font-size="22" text-anchor="middle" font-weight="bold" fill="#1A237E">内容发布流程(并行审核)</text>
 <text x="590" y="54" font-size="13" text-anchor="middle" fill="#546E7A">fork 粗横条=并行分支;join=汇合;两分支全部完成才发布</text>
-<path d="M 370 160 L 370 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 540 214 L 720 214" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 370 220 L 370 268" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 890 256 L 890.0 266.0 Q 890 274 882.0 274.0 L 540 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 370 280 L 370 328" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 370 412 L 370 460" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<rect x="200" y="100" width="340" height="60" rx="30" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<path data-edge-id="e0" data-source="start" data-target="fk" d="M 370 160 L 370 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e1" data-source="fk" data-target="a" d="M 540 214 L 720 214" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e2" data-source="fk" data-target="jn" d="M 370 220 L 370 268" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e3" data-source="a" data-target="jn" d="M 890 256 L 890.0 266.0 Q 890 274 882.0 274.0 L 540 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e4" data-source="jn" data-target="pub" d="M 370 280 L 370 328" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e5" data-source="pub" data-target="end1" d="M 370 412 L 370 460" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<rect data-graph-role="node" data-node-id="start" data-shape="rect" x="200" y="100" width="340" height="60" rx="30" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="370.0" y="126" font-size="16" text-anchor="middle" fill="#263238">开始:内容提交</text>
-<rect x="200" y="208" width="340" height="12" rx="2" fill="#37474F"/>
+<rect data-graph-role="node" data-node-id="fk" data-shape="bar" x="200" y="208" width="340" height="12" rx="2" fill="#37474F"/>
 <text x="370.0" y="202" font-size="12" text-anchor="middle" fill="#78909C">并行处理</text>
-<rect x="720" y="172" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="a" data-shape="rect" x="720" y="172" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="890.0" y="198" font-size="16" text-anchor="middle" fill="#263238">素材合规审核</text>
 <text x="890.0" y="222" font-size="16" text-anchor="middle" fill="#263238">图片/视频/引用来源</text>
-<rect x="200" y="268" width="340" height="12" rx="2" fill="#37474F"/>
+<rect data-graph-role="node" data-node-id="jn" data-shape="bar" x="200" y="268" width="340" height="12" rx="2" fill="#37474F"/>
 <text x="370.0" y="262" font-size="12" text-anchor="middle" fill="#78909C">全部通过</text>
-<rect x="200" y="328" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="pub" data-shape="rect" x="200" y="328" width="340" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="370.0" y="354" font-size="16" text-anchor="middle" fill="#263238">正式发布</text>
 <text x="370.0" y="378" font-size="16" text-anchor="middle" fill="#263238">渠道:站点+公众号</text>
-<rect x="200" y="460" width="340" height="60" rx="30" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="end1" data-shape="rect" x="200" y="460" width="340" height="60" rx="30" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="370.0" y="486" font-size="16" text-anchor="middle" fill="#1B5E20">结束</text>
 </svg>

@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "flow",
   "source_hash": "c8f24f68122a9594b7e2d52a66a5aea21dbee834299a5896a41e1b83c71e5f14",
-  "renderer_version": "2.0.0-dev",
+  "renderer_version": "2.1.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\flow-approval-back.candidate.svg  canvas=1180x616  nodes=5 edges=5"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:27:56",
+  "timestamp": "2026-12-14T11:14:19",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 3,
+    "max_bends_per_edge": 3
+  },
   "artifact": "examples\\flow-approval-back.svg",
-  "artifact_hash": "626a226e956990ff55ee49556ca0fb53d5a4364d3fbb0d89137f7cd2fd2c6238"
+  "artifact_hash": "4616af94d5dc61efb4ddab3fb793336da0016e6b14b716eb51b81ab76a4ad724"
 }

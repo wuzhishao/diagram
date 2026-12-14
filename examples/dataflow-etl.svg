@@ -6,45 +6,45 @@
 <rect data-graph-role="background" x="0" y="0" width="1200" height="56" fill="#ECEFF1"/>
 <text data-graph-role="decoration" x="24" y="36" font-size="26" font-weight="bold" fill="#263238">经营报表数据管道</text>
 <text data-graph-role="decoration" x="24" y="82" font-size="14" fill="#607D8B">源→清洗→仓库→消费;虚线=异步/批量</text>
-<rect data-graph-role="decoration" x="24" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="src" x="24" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="138" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">数据源</text>
-<rect data-graph-role="decoration" x="316" y="107" width="228" height="175" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="etl" x="316" y="107" width="228" height="175" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="430" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">清洗转换</text>
-<rect data-graph-role="decoration" x="608" y="107" width="228" height="407" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="dw" x="608" y="107" width="228" height="407" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="722" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">数仓</text>
-<rect data-graph-role="decoration" x="900" y="107" width="228" height="279" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="use" x="900" y="107" width="228" height="279" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="1014" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">消费</text>
-<path data-graph-role="edge" d="M 214 187 L 277.0 187.0 Q 284 187 284.0 180.0 L 284.0 180.0 Q 284 173 291.0 173.0 L 354 173" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e0" data-source="mysql" data-target="clean" d="M 214 187 L 277.0 187.0 Q 284 187 284.0 180.0 L 284.0 180.0 Q 284 173 291.0 173.0 L 354 173" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text x="284" y="174" font-size="14" fill="#37474F">全量/增量</text>
-<path data-graph-role="edge" d="M 214 315 L 298.0 315.0 Q 306 315 306.0 307.0 L 306.0 208.0 Q 306 200 314.0 200.0 L 354 200" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e1" data-source="logs" data-target="clean" d="M 214 315 L 298.0 315.0 Q 306 315 306.0 307.0 L 306.0 208.0 Q 306 200 314.0 200.0 L 354 200" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text x="306" y="251" font-size="14" fill="#37474F">采集</text>
-<path data-graph-role="edge" d="M 506 187 L 646 187" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<path data-graph-role="edge" d="M 722 228 L 722 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e2" data-source="clean" data-target="ods" d="M 506 187 L 646 187" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-graph-role="edge" data-edge-id="e3" data-source="ods" data-target="dwd" d="M 722 228 L 722 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text x="746" y="220" font-size="14" fill="#37474F">建模</text>
-<path data-graph-role="edge" d="M 722 332 L 722 378" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e4" data-source="dwd" data-target="ads" d="M 722 332 L 722 378" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text x="746" y="324" font-size="14" fill="#37474F">聚合</text>
-<path data-graph-role="edge" d="M 798 405 L 904.0 405.0 Q 912 405 912.0 397.0 L 912.0 183.0 Q 912 175 920.0 175.0 L 938 175" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path data-graph-role="edge" d="M 798 432 L 926.0 432.0 Q 934 432 934.0 424.0 L 934.0 293.0 Q 934 291 936.0 291.0 L 938 291" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<rect data-graph-role="node" x="63" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<path data-graph-role="edge" data-edge-id="e5" data-source="ads" data-target="bi" d="M 798 405 L 904.0 405.0 Q 912 405 912.0 397.0 L 912.0 183.0 Q 912 175 920.0 175.0 L 938 175" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e6" data-source="ads" data-target="warn" d="M 798 432 L 926.0 432.0 Q 934 432 934.0 424.0 L 934.0 293.0 Q 934 291 936.0 291.0 L 938 291" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<rect data-graph-role="node" data-node-id="mysql" data-shape="rect" x="63" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="138" y="181" font-size="16" text-anchor="middle" fill="#263238">业务库 MySQL</text>
 <text x="138" y="205" font-size="16" text-anchor="middle" fill="#263238">订单/用户</text>
-<rect data-graph-role="node" x="63" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="logs" data-shape="rect" x="63" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="138" y="309" font-size="16" text-anchor="middle" fill="#263238">行为日志</text>
 <text x="138" y="333" font-size="16" text-anchor="middle" fill="#263238">客户端埋点</text>
-<rect data-graph-role="node" x="355" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="clean" data-shape="rect" x="355" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="430" y="181" font-size="16" text-anchor="middle" fill="#263238">清洗作业</text>
 <text x="430" y="205" font-size="16" text-anchor="middle" fill="#263238">去重/补维</text>
-<rect data-graph-role="node" x="647" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="ods" data-shape="rect" x="647" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="722" y="181" font-size="16" text-anchor="middle" fill="#263238">ODS 层</text>
 <text x="722" y="205" font-size="16" text-anchor="middle" fill="#263238">原样落地</text>
-<rect data-graph-role="node" x="647" y="275" width="150" height="56" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="dwd" data-shape="rect" x="647" y="275" width="150" height="56" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="722" y="309" font-size="16" text-anchor="middle" fill="#263238">DWD 明细层</text>
-<rect data-graph-role="node" x="647" y="379" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="ads" data-shape="rect" x="647" y="379" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="722" y="413" font-size="16" text-anchor="middle" fill="#263238">ADS 指标层</text>
 <text x="722" y="437" font-size="16" text-anchor="middle" fill="#263238">核心看板口径</text>
-<rect data-graph-role="node" x="939" y="147" width="150" height="56" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="bi" data-shape="rect" x="939" y="147" width="150" height="56" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1014" y="181" font-size="16" text-anchor="middle" fill="#263238">BI 看板</text>
-<rect data-graph-role="node" x="939" y="251" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="warn" data-shape="rect" x="939" y="251" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1014" y="285" font-size="16" text-anchor="middle" fill="#263238">经营预警</text>
 <text x="1014" y="309" font-size="16" text-anchor="middle" fill="#263238">阈值订阅</text>
 </svg>

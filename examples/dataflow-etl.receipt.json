@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "dataflow",
   "source_hash": "97e6130b8118fa0a1b59b807afdd0022c588685e0cf11a038b23dc8379c90bde",
-  "renderer_version": "2.0.0-dev",
+  "renderer_version": "2.1.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\dataflow-etl.candidate.svg  canvas=1200x589  stages=4 nodes=8 edges=7"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:21:12",
+  "timestamp": "2026-12-14T11:14:18",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 8,
+    "max_bends_per_edge": 2
+  },
   "artifact": "examples\\dataflow-etl.svg",
-  "artifact_hash": "9cfc5b00999c51d7d225659e2d09c02cb8472ee553a922c5f5aa92399d9bc220"
+  "artifact_hash": "19036d46eda90fc59d93692852115021f28c860d0a465251e3e95bebb0fcf168"
 }

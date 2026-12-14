@@ -4,6 +4,7 @@
 字段契约(finalize/delta/regression 共用):
   ok / gates[{name, ok, detail}] / source_hash / renderer_version / diagram_type
   pins_status(pinned|recorded-only|degraded|none) / draft / candidates / timestamp
+  finalize 另附 diagnostics / repair / soft(几何契约门的诊断、修复记录、软指标)
 """
 from __future__ import annotations
 

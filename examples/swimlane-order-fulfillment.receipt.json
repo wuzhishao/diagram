@@ -1,8 +1,8 @@
 {
   "ok": true,
   "diagram_type": "swimlane",
-  "source_hash": "29685bbe8303654b363994032c128a6964613861620e6f20f468207d73578ffe",
-  "renderer_version": "2.0.0",
+  "source_hash": "b55ca7e616b7d18bf3e8dab4abde4e09905c0ae4ccc7c4da43bc077b7dfbcb72",
+  "renderer_version": "2.1.0",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\swimlane-order-fulfillment.candidate.svg  canvas=1744x1204  nodes=12 edges=10"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-10T09:58:02",
+  "timestamp": "2026-12-14T11:14:35",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 4,
+    "max_bends_per_edge": 2
+  },
   "artifact": "examples\\swimlane-order-fulfillment.svg",
-  "artifact_hash": "3fbac7e052042fd2dc5e7e3a341dedc53c7c2bf2f66908dd5ee42cc56717fdcb"
+  "artifact_hash": "d04237a7044061e5e28b1819931444597671ec3e65ad26ca4942144cb73ad6c2"
 }

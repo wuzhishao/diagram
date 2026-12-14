@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.candidate_scorer import best as best_order  # noqa: E402
 from lib.geometry import rounded_path  # noqa: E402
-from lib.ortho_router import hit_report, route_all  # noqa: E402
+from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
+from lib.ortho_router import route_all  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
 
@@ -193,12 +194,45 @@ class ArchRenderer:
         self.H = int(cy - CFG["layer_gap"] + 60)
 
         self.routes = route_all(self.nodes, conns)
-        for p in hit_report(self.nodes, self.routes, conns):
-            self.errors.append(f"collision: {p}")
+        self.repair_routes()  # 几何契约检查 + 自动修复;修不好的照常输出,由 finalize 拒绝交付
         for c in comps:
             for t in c["label"]:
                 if text_width(t, CFG["font_body"]) > c["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 组件{c['id']} 文字超宽: {t}")
+
+    def _boundary_boxes(self) -> dict:
+        """边界包裹框 {边界 id: (x, y, w, h)}:按 wraps 组件外框外扩 22 / 26(渲染与几何模型同源)。"""
+        out = {}
+        for b in self.d.get("boundaries", []):
+            wraps = [self.nodes[w] for w in b.get("wraps", []) if w in self.nodes]
+            if wraps:
+                x1, y1 = min(w["x"] for w in wraps) - 22, min(w["y"] for w in wraps) - 26
+                x2, y2 = max(w["x"] + w["w"] for w in wraps) + 22, max(w["y"] + w["h"] for w in wraps) + 26
+                out[b["id"]] = (x1, y1, x2 - x1, y2 - y1)
+        return out
+
+    def geometry_model(self):
+        """把布局与路由装进几何模型(契约检查与自动修复用)。连线 id = routes 的键(定义序号)。"""
+        model = GeometryModel("architecture", canvas=(CFG["W"], self.H + 60))
+        for c in self.d["components"]:
+            if TYPE_SHAPE.get(c.get("type")) == "cylinder":
+                shape = Shape.cylinder(c["x"], c["y"], c["w"], c["h"], 12)
+            else:
+                shape = Shape.rect(c["x"], c["y"], c["w"], c["h"])
+            model.add_node(GNode(c["id"], shape))
+        for cid, box in self._boundary_boxes().items():
+            model.add_container(GContainer(cid, box))
+        for i, cn in enumerate(self.d.get("connections", [])):
+            if self.routes.get(str(i)):
+                model.add_edge(GEdge(str(i), cn["from"], cn["to"], list(self.routes[str(i)])))
+        return model
+
+    def repair_routes(self):
+        """几何契约检查 + 自动修复(每条连线最多 2 次,只动连线);修不好的照常输出,由 finalize 拒绝交付。"""
+        model = self.geometry_model()
+        self.repair_log = repair_all(model)
+        for gedge in model.edges:
+            self.routes[gedge.id] = gedge.pts
 
     def render(self) -> str:
         d = self.d
@@ -223,18 +257,16 @@ class ArchRenderer:
         for band in self.layer_bands:
             add(f'<rect data-graph-role="decoration" x="12" y="{band["y"] - 22}" width="{W - 24}" height="{band["h"] + 44}" rx="10" fill="#FAFAFA" stroke="#ECEFF1" stroke-width="1"/>')
             add(f'<text data-graph-role="decoration" x="24" y="{band["y"] - 6}" font-size="15" font-weight="bold" fill="#78909C">{band["label"]}</text>')
-        # 边界包裹(在节点下、分层带上)
+        # 边界包裹(在节点下、分层带上;包裹框与几何模型同源)
+        boxes = self._boundary_boxes()
         for b in d.get("boundaries", []):
-            wraps = [self.nodes[w] for w in b.get("wraps", []) if w in self.nodes]
-            if not wraps:
+            if b["id"] not in boxes:
                 continue
-            x1 = min(w["x"] for w in wraps) - 22
-            y1 = min(w["y"] for w in wraps) - 26
-            x2 = max(w["x"] + w["w"] for w in wraps) + 22
-            y2 = max(w["y"] + w["h"] for w in wraps) + 26
+            x1, y1, w1, h1 = boxes[b["id"]]
+            x2, y2 = x1 + w1, y1 + h1
             dash = "6,4" if b.get("kind") == "trust-zone" else "10,5"
             stroke = "#8E24AA" if b.get("kind") == "trust-zone" else "#546E7A"
-            add(f'<rect data-graph-role="container" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="14" fill="none" stroke="{stroke}" stroke-width="2" stroke-dasharray="{dash}"/>')
+            add(f'<rect data-graph-role="container" data-container-id="{svg_attr(b["id"])}" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="14" fill="none" stroke="{stroke}" stroke-width="2" stroke-dasharray="{dash}"/>')
             add(f'<rect x="{x1}" y="{y1}" width="{text_width(b["label"], 14) + 20}" height="26" rx="6" fill="{stroke}"/>')
             add(f'<text x="{x1 + 10}" y="{y1 + 18}" font-size="14" font-weight="bold" fill="#FFFFFF">{b["label"]}</text>')
         # 连接
@@ -244,7 +276,7 @@ class ArchRenderer:
                 continue
             sem = EDGE_SEM.get(cn.get("sem", "sync"), EDGE_SEM["sync"])
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
-            add(f'<path data-graph-role="edge" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{cn.get("sem", "sync")})"/>')
+            add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(cn["from"])}" data-target="{svg_attr(cn["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{cn.get("sem", "sync")})"/>')
             if cn.get("label"):
                 lx = int((pts[0][0] + pts[-1][0]) / 2)
                 ly = int((pts[0][1] + pts[-1][1]) / 2 - 8)
@@ -258,14 +290,14 @@ class ArchRenderer:
             shape = TYPE_SHAPE.get(c.get("type"))
             if shape == "cylinder":
                 el = 12
-                add(f'<path data-graph-role="node" d="M {c["x"]} {c["y"] + el} A {c["w"] / 2} {el} 0 0 1 {c["x"] + c["w"]} {c["y"] + el} L {c["x"] + c["w"]} {c["y"] + c["h"] - el} A {c["w"] / 2} {el} 0 0 1 {c["x"]} {c["y"] + c["h"] - el} Z" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
+                add(f'<path data-graph-role="node" data-node-id="{svg_attr(c["id"])}" data-shape="cylinder" d="M {c["x"]} {c["y"] + el} A {c["w"] / 2} {el} 0 0 1 {c["x"] + c["w"]} {c["y"] + el} L {c["x"] + c["w"]} {c["y"] + c["h"] - el} A {c["w"] / 2} {el} 0 0 1 {c["x"]} {c["y"] + c["h"] - el} Z" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
                 add(f'<path d="M {c["x"]} {c["y"] + el} A {c["w"] / 2} {el} 0 0 0 {c["x"] + c["w"]} {c["y"] + el}" fill="none" stroke="{st["stroke"]}" stroke-width="2"/>')
             elif shape == "queue":
-                add(f'<rect data-graph-role="node" x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{c["h"]}" rx="4" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
+                add(f'<rect data-graph-role="node" data-node-id="{svg_attr(c["id"])}" data-shape="rect" x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{c["h"]}" rx="4" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
                 for k in range(3):
                     add(f'<path d="M {c["x"] + 16 + k * 14} {c["y"] + 6} q 6 {int(c["h"] / 4)} 0 {int(c["h"] / 2)}" fill="none" stroke="{st["stroke"]}" stroke-width="1.6"/>')
             else:
-                add(f'<rect data-graph-role="node" x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{c["h"]}" rx="10" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
+                add(f'<rect data-graph-role="node" data-node-id="{svg_attr(c["id"])}" data-shape="rect" x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{c["h"]}" rx="10" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
             ty0 = c["y"] + CFG["pad_v"] / 2 + (7 if shape else 0)
             for i, t in enumerate(c["label"]):
                 add(f'<text x="{int(cx)}" y="{int(ty0 + (i + 0.75) * CFG["line_h"])}" font-size="{CFG["font_body"]}" text-anchor="middle"{" font-weight=\"bold\"" if st["bold"] else ""} fill="{st["text"]}">{t}</text>')
@@ -311,6 +343,7 @@ def main():
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {c["id"]: {"x": c["x"], "y": c["y"], "w": c["w"], "h": c["h"]} for c in d["components"]}
+        dump["_repair"] = r.repair_log  # 修复记录随布局导出传给 finalize(它不是布局坐标)
         Path(args.layout_dump).write_text(json.dumps(dump, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK {args.output}  canvas={CFG['W']}x{r.H}  components={len(d['components'])} connections={len(d.get('connections', []))}  order={r.candidates_report['chosen']}")
     for w in r.warnings:

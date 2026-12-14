@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.geometry import rounded_path  # noqa: E402
+from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
 
@@ -91,7 +92,7 @@ class DataflowRenderer:
                 n["x"] = int(x + (cw - n["w"]) / 2)
                 n["y"] = int(ys)
                 ys += n["h"] + CFG["node_gap"]
-            self.stage_bands.append({"x": x, "w": cw, "label": s["label"], "bottom": ys - CFG["node_gap"] if col_nodes else CFG["top"] + 60})
+            self.stage_bands.append({"id": s["id"], "x": x, "w": cw, "label": s["label"], "bottom": ys - CFG["node_gap"] if col_nodes else CFG["top"] + 60})
             x += cw + int(CFG["stage_gap"] * scale)
         self.W = W
         self.H = int(max(b["bottom"] for b in self.stage_bands) + 130)
@@ -146,10 +147,31 @@ class DataflowRenderer:
             else:
                 gx = gap_x.get(si, int((s["x"] + s["w"] + t["x"]) / 2)) + gap_off.get(i, 0) * 22
                 self.routes[str(i)] = [(int(s["x"] + s["w"]) + 1, sy), (gx, sy), (gx, ty), (int(t["x"]) - 1, ty)]
+        self.repair_routes()  # 几何契约检查 + 自动修复;修不好的照常输出,由 finalize 拒绝交付
         for n in nodes:
             for t in n["label"]:
                 if text_width(t, CFG["font_body"]) > n["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 节点{n['id']} 文字超宽: {t}")
+
+    def geometry_model(self):
+        """把布局与路由装进几何模型(契约检查与自动修复用)。连线 id = routes 的键(定义序号)。"""
+        model = GeometryModel("dataflow", canvas=(self.W, self.H))
+        for n in self.d["nodes"]:
+            model.add_node(GNode(n["id"], Shape.rect(n["x"], n["y"], n["w"], n["h"])))
+        for band in self.stage_bands:  # 阶段带 = 容器(与渲染同公式)
+            model.add_container(GContainer(band["id"], (band["x"], CFG["top"] + len(self._sub_lines) * 19 - 40,
+                                                        band["w"], band["bottom"] - CFG["top"] + 76)))
+        for i, e in enumerate(self.d.get("edges", [])):
+            if self.routes.get(str(i)):
+                model.add_edge(GEdge(str(i), e["from"], e["to"], list(self.routes[str(i)])))
+        return model
+
+    def repair_routes(self):
+        """几何契约检查 + 自动修复(每条连线最多 2 次,只动连线);修不好的照常输出,由 finalize 拒绝交付。"""
+        model = self.geometry_model()
+        self.repair_log = repair_all(model)
+        for gedge in model.edges:
+            self.routes[gedge.id] = gedge.pts
 
     def render(self) -> str:
         d = self.d
@@ -170,7 +192,7 @@ class DataflowRenderer:
             add(f'<text data-graph-role="decoration" x="24" y="{sy}" font-size="{CFG["font_sub"]}" fill="#607D8B">{ln}</text>')
             sy += 19
         for band in self.stage_bands:
-            add(f'<rect data-graph-role="decoration" x="{band["x"]}" y="{CFG["top"] + len(self._sub_lines) * 19 - 40}" width="{band["w"]}" height="{band["bottom"] - CFG["top"] + 76}" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>')
+            add(f'<rect data-graph-role="container" data-container-id="{svg_attr(band["id"])}" x="{band["x"]}" y="{CFG["top"] + len(self._sub_lines) * 19 - 40}" width="{band["w"]}" height="{band["bottom"] - CFG["top"] + 76}" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>')
             add(f'<text data-graph-role="decoration" x="{int(band["x"] + band["w"] / 2)}" y="{CFG["top"] + len(self._sub_lines) * 19 - 16}" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">{band["label"]}</text>')
         for i, e in enumerate(d.get("edges", [])):
             pts = self.routes.get(str(i))
@@ -178,7 +200,7 @@ class DataflowRenderer:
                 continue
             sem = EDGE_SEM.get(e.get("sem", "sync"), EDGE_SEM["sync"])
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
-            add(f'<path data-graph-role="edge" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
+            add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
                 lx = int(pts[0][0] + 24)
                 ly = int(pts[0][1] - 8)
@@ -188,7 +210,7 @@ class DataflowRenderer:
         for n in d["nodes"]:
             st = NODE_SEM.get(n.get("sem", "existing"), NODE_SEM["existing"])
             cx = n["x"] + n["w"] / 2
-            add(f'<rect data-graph-role="node" x="{n["x"]}" y="{n["y"]}" width="{n["w"]}" height="{n["h"]}" rx="10" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
+            add(f'<rect data-graph-role="node" data-node-id="{svg_attr(n["id"])}" data-shape="rect" x="{n["x"]}" y="{n["y"]}" width="{n["w"]}" height="{n["h"]}" rx="10" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"/>')
             for i, t in enumerate(n["label"]):
                 add(f'<text x="{int(cx)}" y="{int(n["y"] + CFG["pad_v"] / 2 + (i + 0.75) * CFG["line_h"])}" font-size="{CFG["font_body"]}" text-anchor="middle"{" font-weight=\"bold\"" if st["bold"] else ""} fill="{st["text"]}">{t}</text>')
         add("</svg>")
@@ -221,6 +243,7 @@ def main():
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {n["id"]: {"x": n["x"], "y": n["y"], "w": n["w"], "h": n["h"]} for n in d["nodes"]}
+        dump["_repair"] = r.repair_log  # 修复记录随布局导出传给 finalize(它不是布局坐标)
         Path(args.layout_dump).write_text(json.dumps(dump, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK {args.output}  canvas={r.W}x{r.H}  stages={len(d['stages'])} nodes={len(d['nodes'])} edges={len(d.get('edges', []))}")
     for w in r.warnings:

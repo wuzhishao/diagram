@@ -25,16 +25,16 @@
 <text x="867.6800000000001" y="1228" font-size="14" font-weight="bold" fill="#455A64">同步调用</text>
 <line x1="959.6800000000001" y1="1223" x2="987.6800000000001" y2="1223" stroke="#6B7280" stroke-width="2" stroke-dasharray="6,4"/>
 <text x="995.6800000000001" y="1228" font-size="14" font-weight="bold" fill="#455A64">异步/MQ</text>
-<rect data-graph-role="container" x="48" y="152" width="400" height="1004" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="1.2"/>
+<rect data-graph-role="container" data-container-id="lane0" x="48" y="152" width="400" height="1004" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="1.2"/>
 <rect x="48" y="92" width="400" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="248" y="122" font-size="17" text-anchor="middle" font-weight="bold" fill="#263238">用户</text>
-<rect data-graph-role="container" x="464" y="152" width="400" height="1004" fill="#F7F9FA" stroke="#CFD8DC" stroke-width="1.2"/>
+<rect data-graph-role="container" data-container-id="lane1" x="464" y="152" width="400" height="1004" fill="#F7F9FA" stroke="#CFD8DC" stroke-width="1.2"/>
 <rect x="464" y="92" width="400" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="664" y="122" font-size="17" text-anchor="middle" font-weight="bold" fill="#263238">订单服务</text>
-<rect data-graph-role="container" x="880" y="152" width="400" height="1004" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="1.2"/>
+<rect data-graph-role="container" data-container-id="lane2" x="880" y="152" width="400" height="1004" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="1.2"/>
 <rect x="880" y="92" width="400" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1080" y="122" font-size="17" text-anchor="middle" font-weight="bold" fill="#263238">库存服务</text>
-<rect data-graph-role="container" x="1296" y="152" width="400" height="1004" fill="#F7F9FA" stroke="#CFD8DC" stroke-width="1.2"/>
+<rect data-graph-role="container" data-container-id="lane3" x="1296" y="152" width="400" height="1004" fill="#F7F9FA" stroke="#CFD8DC" stroke-width="1.2"/>
 <rect x="1296" y="92" width="400" height="48" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1496" y="122" font-size="17" text-anchor="middle" font-weight="bold" fill="#263238">仓储物流(外部)</text>
 <rect data-graph-role="decoration" x="48" y="172" width="1648" height="36" rx="8" fill="#CFD8DC" stroke="#90A4AE" stroke-width="1.6"/>
@@ -43,55 +43,55 @@
 <text x="872" y="396" font-size="17" text-anchor="middle" font-weight="bold" fill="#37474F">库存与支付(本次改动:下单即预占库存)</text>
 <rect data-graph-role="decoration" x="48" y="712" width="1648" height="36" rx="8" fill="#CFD8DC" stroke="#90A4AE" stroke-width="1.6"/>
 <text x="872" y="736" font-size="17" text-anchor="middle" font-weight="bold" fill="#37474F">履约</text>
-<path d="M 332 274 L 580 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 664 316 L 664 432" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 748.96 474 L 944 474" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-edge-id="e0" data-source="n1" data-target="n2" d="M 332 274 L 580 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e1" data-source="n2" data-target="d1" d="M 664 316 L 664 432" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e2" data-source="d1" data-target="n3" d="M 748.96 474 L 944 474" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
 <text x="846" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#E65100">充足</text>
-<path d="M 580 474 L 332 474" fill="none" stroke="#C62828" stroke-width="2.0" marker-end="url(#merror)"/>
+<path data-edge-id="e3" data-source="d1" data-target="e1" d="M 580 474 L 332 474" fill="none" stroke="#C62828" stroke-width="2.0" marker-end="url(#merror)"/>
 <text x="456" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#C62828">不足</text>
-<path d="M 1081 516 L 1081.0 532.0 Q 1081 540 1073.0 540.0 L 256.0 540.0 Q 248 540 248.0 548.0 L 248 584" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
-<path d="M 332 614 L 580 614" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<path d="M 748 614 L 984 614" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-edge-id="e4" data-source="n3" data-target="n4" d="M 1081 516 L 1081.0 532.0 Q 1081 540 1073.0 540.0 L 256.0 540.0 Q 248 540 248.0 548.0 L 248 584" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-edge-id="e5" data-source="n4" data-target="n5" d="M 332 614 L 580 614" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-edge-id="e6" data-source="n5" data-target="n6" d="M 748 614 L 984 614" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
 <text x="866" y="604" font-size="14" text-anchor="middle" font-weight="bold" fill="#6B7280">消息:order_paid</text>
-<path d="M 664 644 L 664 772" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
-<path d="M 748 814 L 1412 814" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
-<path d="M 1496 844 L 1496.0 872.0 Q 1496 880 1488.0 880.0 L 672.0 880.0 Q 664 880 664.0 888.0 L 664 912" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<rect x="164" y="244" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<path data-edge-id="e7" data-source="n5" data-target="n7" d="M 664 644 L 664 772" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-edge-id="e8" data-source="n7" data-target="n8" d="M 748 814 L 1412 814" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-edge-id="e9" data-source="n8" data-target="n9" d="M 1496 844 L 1496.0 872.0 Q 1496 880 1488.0 880.0 L 672.0 880.0 Q 664 880 664.0 888.0 L 664 912" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<rect data-graph-role="node" data-node-id="n1" data-shape="rect" x="164" y="244" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="248.0" y="270" font-size="16" text-anchor="middle" fill="#263238">① 提交订单</text>
-<rect x="580" y="232" width="168" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n2" data-shape="rect" x="580" y="232" width="168" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="664.0" y="258" font-size="16" text-anchor="middle" fill="#263238">创建订单</text>
 <text x="664.0" y="282" font-size="16" text-anchor="middle" fill="#263238">状态:待支付</text>
-<rect x="580" y="432" width="168.96" height="84" rx="10" fill="#FFF9C4" stroke="#F9A825" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="d1" data-shape="rect" x="580" y="432" width="168.96" height="84" rx="10" fill="#FFF9C4" stroke="#F9A825" stroke-width="2"/>
 <text x="664.48" y="458" font-size="16" text-anchor="middle" font-weight="bold" fill="#263238">库存校验</text>
 <text x="664.48" y="482" font-size="16" text-anchor="middle" font-weight="bold" fill="#263238">可售库存是否充足?</text>
-<rect x="164" y="432" width="168" height="84" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="e1" data-shape="rect" x="164" y="432" width="168" height="84" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
 <text x="248.0" y="458" font-size="16" text-anchor="middle" font-weight="bold" fill="#B71C1C">下单失败</text>
 <text x="248.0" y="482" font-size="16" text-anchor="middle" font-weight="bold" fill="#B71C1C">提示库存不足</text>
-<rect x="944" y="432" width="275.84000000000003" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n3" data-shape="rect" x="944" y="432" width="275.84000000000003" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
 <text x="1081.92" y="458" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">预占库存</text>
 <text x="1081.92" y="482" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">表:stock_reserve · 锁定 30 分钟</text>
-<rect x="1193.8400000000001" y="424" width="24" height="18" rx="4" fill="#E65100"/>
+<rect data-graph-role="decoration" x="1193.8400000000001" y="424" width="24" height="18" rx="4" fill="#E65100"/>
 <text x="1205.8400000000001" y="438" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">改</text>
-<rect x="164" y="584" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n4" data-shape="rect" x="164" y="584" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="248.0" y="610" font-size="16" text-anchor="middle" fill="#263238">下单成功,完成支付</text>
-<rect x="580" y="584" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n5" data-shape="rect" x="580" y="584" width="168" height="60" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="664.0" y="610" font-size="16" text-anchor="middle" fill="#263238">支付成功回调</text>
-<rect x="984" y="572" width="194.56" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n6" data-shape="rect" x="984" y="572" width="194.56" height="84" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1081.28" y="598" font-size="16" text-anchor="middle" fill="#263238">扣减库存,释放预占</text>
 <text x="1081.28" y="622" font-size="16" text-anchor="middle" fill="#263238">表:stock · 扣减可售数</text>
-<rect x="580" y="772" width="168" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n7" data-shape="rect" x="580" y="772" width="168" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
 <text x="664.0" y="798" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">创建出库单</text>
 <text x="664.0" y="822" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">异步通知仓储发货</text>
-<rect x="722" y="764" width="24" height="18" rx="4" fill="#E65100"/>
+<rect data-graph-role="decoration" x="722" y="764" width="24" height="18" rx="4" fill="#E65100"/>
 <text x="734" y="778" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">改</text>
-<rect x="1412" y="784" width="168" height="60" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2" stroke-dasharray="5,3"/>
+<rect data-graph-role="node" data-node-id="n8" data-shape="rect" x="1412" y="784" width="168" height="60" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2" stroke-dasharray="5,3"/>
 <text x="1496.0" y="810" font-size="16" text-anchor="middle" fill="#37474F">揽收与配送</text>
-<rect x="560" y="912" width="208.0" height="84" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="n9" data-shape="rect" x="560" y="912" width="208.0" height="84" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="664.0" y="938" font-size="16" text-anchor="middle" fill="#1B5E20">订单签收 · 完成 ✓</text>
 <text x="664.0" y="962" font-size="16" text-anchor="middle" fill="#1B5E20">用户确认收货后更新状态</text>
-<rect x="48" y="1052" width="1648" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<rect data-graph-role="decoration" data-node-id="note1" data-shape="note" x="48" y="1052" width="1648" height="84" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
 <text x="872.0" y="1078" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">兜底机制:超时未支付自动取消订单 · 取消时释放预占库存 · 扣减失败进入重试队列</text>
 <text x="872.0" y="1102" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">异常订单由定时任务补偿,不在本图展开</text>
-<rect x="1670" y="1044" width="24" height="18" rx="4" fill="#E65100"/>
+<rect data-graph-role="decoration" x="1670" y="1044" width="24" height="18" rx="4" fill="#E65100"/>
 <text x="1682" y="1058" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">改</text>
 </svg>

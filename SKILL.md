@@ -1,15 +1,15 @@
 ---
 name: diagram
-description: 当用户要用中文描述画泳道图/时序图/流程图/架构图/数据流图/状态图(生命周期)、对比两版图的变更、把 Mermaid 转成本技能的图、或修改本技能生成的图时加载。六图型全部 JSON 数据驱动渲染,finalize 单命令验证闭环(schema→渲染三层校验→fireworks check),输出几何安全 SVG(连线不穿盒、标签不挡字、不截断),支持 pins 字节级稳定重渲与 delta 五类变更对比。Use when drawing swimlane, sequence, flowchart, architecture, data-flow, or state diagrams, diagram diff, or Mermaid conversion from Chinese descriptions.
+description: 当用户要用中文描述画泳道图/时序图/流程图/架构图/数据流图/状态图(生命周期)、对比两版图的变更、把 Mermaid 转成本技能的图、或修改本技能生成的图时加载。六图型全部 JSON 数据驱动渲染,finalize 单命令验证闭环(schema→渲染三层校验→几何契约→fireworks check),输出几何安全 SVG(连线正交、不穿盒、不互相干扰,标签不挡字、不截断),支持 pins 字节级稳定重渲与 delta 五类变更对比。Use when drawing swimlane, sequence, flowchart, architecture, data-flow, or state diagrams, diagram diff, or Mermaid conversion from Chinese descriptions.
 license: Apache-2.0
 compatibility: "Requires Python 3 (standard library only). Developed and tested on Windows with Python 3.12."
 metadata:
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # diagram 画图
 
-> **版本**: v2.0.0(单真相:`skill-release.json`,含 `-dev` 后缀) | 设计:`docs/DESIGN.md`
+> **版本**: v2.1.0(单真相:`skill-release.json`,含 `-dev` 后缀) | 设计:`docs/DESIGN.md`
 
 中文描述 → 零坐标 JSON → Python 渲染器 → 几何安全 SVG。**源头是 JSON,永不手改 SVG;LLM 永不书写坐标,坐标只能由机器产出(pins)。**
 
@@ -33,7 +33,7 @@ metadata:
    ```bash
    python scripts/finalize.py <type> diagram.json out.svg [--pin] [--draft]
    ```
-   门序:schema(path 定位)→ 渲染三层内置校验 → fireworks check;候选文件全绿才 `os.replace` 原子替换;receipt 落盘 `out.receipt.json`(门状态/源 hash/pins 状态/候选得分)。
+   门序:schema(path 定位)→ 渲染三层内置校验 → 几何契约(连线正交、端点落轮廓、不穿节点、节点不重叠、连线不互扰)→ fireworks check;候选文件全绿才 `os.replace` 原子替换;receipt 落盘 `out.receipt.json`(门状态/源 hash/pins 状态/候选得分/几何诊断/修复记录/软指标)。
 4. **对比两版图**:`python scripts/delta.py v1.json v2.json out.svg`(五类:新增/删除/变更/移动/边增删改;git 惯例配色+汉字徽章;回执 `out.delta-receipt.json`)。
 5. **交付**:SVG 路径 + receipt 摘要 + 提醒用户 Edge 目检(字体渲染/业务语义机器查不了)。
 
@@ -42,6 +42,7 @@ metadata:
 - **非零退出码≠成功**;receipt 缺失=未验证,不得声称已交付
 - 机器门结果与人工目检结果**独立报告,不得混言**;禁止声称未执行的检查
 - 修复循环 **≤3 轮**且只修 receipt 点名对象;第 3 轮仍 FAIL→如实报告+`scripts/audit.py` dump,交用户决策
+- 几何契约不过时渲染器已先自动修(只动连线、每条连线 ≤2 次);仍不过且 receipt 标 `fixable=renderer`=**渲染器走线缺陷**,照实降级报告,不占改 JSON 的修复轮次;`fixable=json` 的诊断才靠改图解决(连线穿过别的节点、显式 `entry_side` 所致都在此列;解读见 `references/check-tool.md`)
 - `--draft` 产物带 DRAFT 水印**禁止归档**;`--pin` 的 pins 是机器产物(含语义 hash+渲染版本元数据),人不得手写,语义变更后自动降级(receipt 明示)
 
 ## 硬规则速查(细节在各 spec)
@@ -67,7 +68,7 @@ Windows + Python 3 纯标准库(零第三方依赖,全离线);`python scripts/fi
 
 - 修改渲染器 .py 一律用 write/edit 工具,**禁止 PowerShell 字符串拼接写 Python 文件**(2026-09-29 实证 SyntaxError);新增公共函数放类定义前
 - 渲染器任何改动:regression 全绿 + examples 基线同步(finalize 重渲覆盖)+ 旧渲染器遗留对照物清理
-- schema 位于 `schemas/<type>.schema.json`(允许扩展字段,向后兼容承诺);共享内核在 `scripts/lib/`(text_metrics/geometry/theme/receipt/candidate_scorer/ortho_router)
+- schema 位于 `schemas/<type>.schema.json`(允许扩展字段,向后兼容承诺);共享内核在 `scripts/lib/`(text_metrics/geometry/geometry_contract/theme/receipt/candidate_scorer/ortho_router)
 
 ## Non-Goals(非目标)
 
@@ -77,12 +78,13 @@ Windows + Python 3 纯标准库(零第三方依赖,全离线);`python scripts/fi
 
 ## 验证闭环
 
-- 成功判定:finalize 退出码 0 且 receipt ok=true(= schema+渲染三层+check 六项全绿),二者缺一不交付
-- 回归:`python scripts/regression.py` 一键全绿(examples 全量重渲+check+逐字节比对)
+- 成功判定:finalize 退出码 0 且 receipt ok=true(= schema+渲染三层+几何契约+check 全绿),二者缺一不交付
+- 回归:`python scripts/regression.py` 一键全绿(先跑 `scripts/tests` 单元测试,再 examples 全量重渲+几何契约+check+逐字节比对)
 - 断言:receipt/check 的 JSON ok 字段为机器可断言通过条件;字体渲染与业务语义=人工目检环(独立报告)
 
 ## 版本历史
 
+- **v2.1.0** (2026-12-14) 几何契约门:`finalize` 从最终 SVG 独立复核连线几何(硬规则)+软指标;渲染器内契约检查与自动修复(每条连线 ≤2 次);六个渲染器补全 `data-*` 标记
 - **v2.0.0** (2026-10-10) 六图型+finalize 验证闭环+pins+delta+Mermaid 快路+lib 共享内核+确定性修复(三渲染器 set 迭代序)+全面通用化(项目归档约定外移各工作区 AGENTS.md;前身名见 docs/DESIGN.md)
 - **v1.2.0** 及以前:三图型+fireworks check(详见 git 历史/DESIGN.md 附录)
 

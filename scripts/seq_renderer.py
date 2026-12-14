@@ -5,6 +5,11 @@
 布局公式化:参与者等距横排 + 消息逐行下移(零坐标);自环 40px 合规设计
 """
 import json, sys, io, argparse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lib.geometry_contract import svg_attr  # noqa: E402
 
 NODE_SEM = {
     "changed":  {"fill": "#FFF3E0", "stroke": "#E65100", "text": "#BF360C", "bold": True,  "dash": None},
@@ -380,9 +385,10 @@ class SeqRenderer:
             hw = self.head_w[a["id"]]
             sem = NODE_SEM[a.get("sem", "existing")]
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
-            add(f'<rect x="{x - hw//2}" y="{CFG["head_y"] + self._sub_dy}" width="{hw}" height="{CFG["head_h"]}" rx="8" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"{dash}/>')
+            # 参与者标成节点(形状取生命线),生命线标成装饰并带归属:供 finalize 的几何契约门解析
+            add(f'<rect data-graph-role="node" data-node-id="{svg_attr(a["id"])}" data-shape="lifeline" x="{x - hw//2}" y="{CFG["head_y"] + self._sub_dy}" width="{hw}" height="{CFG["head_h"]}" rx="8" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"{dash}/>')
             add(f'<text x="{x}" y="{CFG["head_y"] + self._sub_dy + 30}" font-size="{CFG["font_actor"]}" text-anchor="middle" font-weight="bold" fill="{sem["text"]}">{a["label"][0]}</text>')
-            add(f'<line x1="{x}" y1="{CFG["head_y"] + self._sub_dy + CFG["head_h"]}" x2="{x}" y2="{lifeline_end}" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>')
+            add(f'<line data-graph-role="decoration" data-lifeline-of="{svg_attr(a["id"])}" x1="{x}" y1="{CFG["head_y"] + self._sub_dy + CFG["head_h"]}" x2="{x}" y2="{lifeline_end}" stroke="#90A4AE" stroke-width="1.5" stroke-dasharray="4,4"/>')
         # frames(alt/opt):pentagon 操作符标签块(独立头部,不与首消息重叠);边界=框内全部元素 bbox(含标签)
         for f in self.d.get("frames", []):
             fg = self._frame_geom(f)
@@ -404,7 +410,7 @@ class SeqRenderer:
             if m["from"] == m["to"]:  # 自环(标签多行右侧跟随动作,不挪位)
                 x = self.ax[m["from"]]
                 loop_pts = [(x + 8, y), (x + 8 + CFG["self_w"], y), (x + 8 + CFG["self_w"], y + CFG["self_h"]), (x + 12, y + CFG["self_h"])]
-                add(f'<path data-graph-role="edge" data-edge-id="m{i}" d="{rounded_path(loop_pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{m["sem"]})"/>')
+                add(f'<path data-graph-role="edge" data-edge-id="m{i}" data-source="{svg_attr(m["from"])}" data-target="{svg_attr(m["to"])}" d="{rounded_path(loop_pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{m["sem"]})"/>')
                 lines = self._lines(m)
                 if lines:
                     bold = "bold" if m["sem"].startswith("changed") or m["sem"] == "decision" else "normal"
@@ -415,7 +421,7 @@ class SeqRenderer:
             else:
                 x1, x2 = self.ax[m["from"]], self.ax[m["to"]]
                 sx, ex = (x1 + 6, x2 - 6) if x2 > x1 else (x1 - 6, x2 + 6)
-                add(f'<path data-graph-role="edge" data-edge-id="m{i}" d="M {sx} {y} L {ex} {y}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{m["sem"]})"/>')
+                add(f'<path data-graph-role="edge" data-edge-id="m{i}" data-source="{svg_attr(m["from"])}" data-target="{svg_attr(m["to"])}" d="M {sx} {y} L {ex} {y}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{m["sem"]})"/>')
                 if m.get("label"):
                     mid = (sx + ex) // 2
                     anchor = "middle"

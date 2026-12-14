@@ -5,6 +5,11 @@
 原则: 布局宽松优先于紧凑(可滚动), 内容不被遮挡, 间距/字号全局参数化
 """
 import json, sys, io, argparse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, make_shape, repair_all, svg_attr  # noqa: E402
 
 # ---------- 布局配置(呼吸感参数,改这里全局生效) ----------
 CFG = {
@@ -395,20 +400,36 @@ class Renderer:
         sx, tx = int(s["x"] + s["w"] / 2), int(t["x"] + t["w"] / 2)
         return [(sx, s["y"]), (sx, corr), (tx, corr), (tx, t["y"] + t["h"])]
 
+    def geometry_model(self):
+        """把布局与路由装进几何模型(契约检查与自动修复用)。"""
+        model = GeometryModel("swimlane", canvas=(self.W, self.H + 46))
+        for i in range(len(self.d["lanes"])):
+            model.add_container(GContainer(f"lane{i}", (self.lane_x[i], self.body_y, self.lane_w, self.body_h)))
+        for nd in self.d["nodes"]:
+            model.add_node(GNode(nd["id"], make_shape("note" if nd.get("note") else "rect", (nd["x"], nd["y"], nd["w"], nd["h"])),
+                                 note=bool(nd.get("note"))))
+        for i, e in enumerate(self.d["edges"]):
+            gedge = GEdge(f"e{i}", e["from"], e["to"], list(e["_pts"]))
+            gedge.locked = e.get("entry_side") == "right"  # 显式声明了进入面的连线不参与自动修复
+            model.add_edge(gedge)
+        return model
+
+    def repair(self):
+        """几何契约检查 + 自动修复(每条连线最多 2 次,只动连线、不动节点)。
+
+        修不好的连线保持原样照常输出,由 finalize 的几何契约门拒绝交付并给出诊断(诊断只有一个来源)。
+        """
+        model = self.geometry_model()
+        self.repair_log = repair_all(model)
+        for e, gedge in zip(self.d["edges"], model.edges):
+            e["_pts"] = gedge.pts
+
     # ---------- 校验 ----------
     def validate(self):
         for nd in self.d["nodes"]:
             for t in nd["label"]:
                 if text_width(t, CFG["font_body"]) > nd["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 节点{nd['id']} 文字超宽: {t}")
-        for e in self.d["edges"]:
-            pts = e.get("_pts") or self.route(e)
-            s, t = self.nodes[e["from"]], self.nodes[e["to"]]
-            for o in self.d["nodes"]:
-                if o["id"] in (s["id"], t["id"]) or o.get("note"):
-                    continue
-                if path_hits_rect(pts, (o["x"], o["y"], o["w"], o["h"])):
-                    self.errors.append(f"collision: 边 {e['from']}->{e['to']} 穿过节点 {o['id']}")
         for e in self.d["edges"]:
             for k in ("from", "to"):
                 if e[k] not in self.nodes:
@@ -436,7 +457,7 @@ class Renderer:
         for i, name in enumerate(self.d["lanes"]):
             fill = "#FFFFFF" if i % 2 == 0 else "#F7F9FA"
             x = self.lane_x[i]
-            add(f'<rect data-graph-role="container" x="{x}" y="{self.body_y}" width="{self.lane_w}" height="{self.body_h}" fill="{fill}" stroke="#CFD8DC" stroke-width="1.2"/>')
+            add(f'<rect data-graph-role="container" data-container-id="lane{i}" x="{x}" y="{self.body_y}" width="{self.lane_w}" height="{self.body_h}" fill="{fill}" stroke="#CFD8DC" stroke-width="1.2"/>')
             hy = self.lane_head_y
             add(f'<rect x="{x}" y="{hy}" width="{self.lane_w}" height="{CFG["lane_head_h"]}" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>')
             add(f'<text x="{x + self.lane_w//2}" y="{hy + 30}" font-size="{CFG["font_lane"]}" text-anchor="middle" font-weight="bold" fill="#263238">{name}</text>')
@@ -446,27 +467,30 @@ class Renderer:
                 y = info["bar_y"]
                 add(f'<rect data-graph-role="decoration" x="{CFG["margin"]}" y="{y}" width="{W - CFG["margin"]*2}" height="{CFG["phase_bar_h"]}" rx="8" fill="#CFD8DC" stroke="#90A4AE" stroke-width="1.6"/>')
                 add(f'<text x="{W//2}" y="{y + 24}" font-size="{CFG["font_phase"]}" text-anchor="middle" font-weight="bold" fill="#37474F">{ph["label"]}</text>')
-        # 连线
-        for e in self.d["edges"]:
+        # 连线(不带 data-graph-role,只打自定义标记:同流程图,避免 fireworks 把交叉判为失败)
+        for i, e in enumerate(self.d["edges"]):
             sem = EDGE_SEM[e.get("sem", "sync")]
             pts = e.get("_pts") or self.route(e)
             dstr = rounded_path(pts)
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem["dash"] else ""
-            add(f'<path d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
+            side = ' data-entry-side="right"' if e.get("entry_side") == "right" else ""  # 几何契约门据此说明"这条线未参与自动修复"
+            add(f'<path data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}"{side} d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
                 self.render_edge_label(add, e, pts)
         # 节点
         for nd in self.d["nodes"]:
             sem = NODE_SEM[nd.get("sem", "existing")]
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
-            add(f'<rect x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="10" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"{dash}/>')
+            # 节点标记,供 finalize 的几何契约门解析;便签是跨泳道的说明条:标成装饰但带节点标识(照常当障碍物,豁免泳道归属)
+            role, shape = ("decoration", "note") if nd.get("note") else ("node", "rect")
+            add(f'<rect data-graph-role="{role}" data-node-id="{svg_attr(nd["id"])}" data-shape="{shape}" x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="10" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"{dash}/>')
             fw = ' font-weight="bold"' if sem["bold"] else ""
             cx = nd["x"] + nd["w"] / 2
             for li, t in enumerate(nd["label"]):
                 add(f'<text x="{cx}" y="{nd["y"] + 26 + li * CFG["line_h"]}" font-size="{CFG["font_body"]}" text-anchor="middle"{fw} fill="{sem["text"]}">{t}</text>')
             if nd.get("badge"):
                 bx, by = nd["x"] + nd["w"] - 26, nd["y"] - 8
-                add(f'<rect x="{bx}" y="{by}" width="24" height="18" rx="4" fill="#E65100"/>')
+                add(f'<rect data-graph-role="decoration" x="{bx}" y="{by}" width="24" height="18" rx="4" fill="#E65100"/>')
                 add(f'<text x="{bx+12}" y="{by+14}" font-size="{CFG["font_badge"]}" text-anchor="middle" font-weight="bold" fill="#fff">{nd["badge"]}</text>')
         add("</svg>")
         return "\n".join(L)
@@ -565,7 +589,7 @@ def main():
         sys.stderr.write(f"错误: JSON 语法错误(第{ex.lineno}行): {ex.msg}\n修复: 检查引号/逗号后重试\n")
         sys.exit(2)
     r = Renderer(data)
-    r.layout(); r.route_all(); r.validate()
+    r.layout(); r.route_all(); r.repair(); r.validate()
     if r.errors:
         sys.stderr.write("VALIDATION FAILED(修复建议: 按下列条目改 diagram.json 后重跑):\n")
         for e in r.errors:
@@ -582,6 +606,7 @@ def main():
         f.write(svg)
     if getattr(args, "layout_dump", None):
         dump = {nd["id"]: {"x": nd["x"], "y": nd["y"], "w": nd["w"], "h": nd["h"]} for nd in data["nodes"]}
+        dump["_repair"] = r.repair_log  # 修复记录随布局导出传给 finalize(它不是布局坐标)
         with open(args.layout_dump, "w", encoding="utf-8") as f:
             json.dump(dump, f, ensure_ascii=False, indent=1)
     print(f"OK {dst}  canvas={r.W}x{r.H}  nodes={len(data['nodes'])} edges={len(data['edges'])}")

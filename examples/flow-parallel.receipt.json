@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "flow",
   "source_hash": "be3ed88029311eac4a131f820d9fd33f10ae3c76cf6596a33f5173db9fcfa1e9",
-  "renderer_version": "2.0.0",
+  "renderer_version": "2.1.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\flow-parallel.candidate.svg  canvas=1180x580  nodes=6 edges=6"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-10T13:41:53",
+  "timestamp": "2026-12-14T11:14:21",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 1,
+    "max_bends_per_edge": 1
+  },
   "artifact": "examples\\flow-parallel.svg",
-  "artifact_hash": "997e6fc49f203ed38bcbdce3f8aa9cecb166b085bc8f4f292c1402b5f19da1fa"
+  "artifact_hash": "d25ad0bf8592740d1e12a01deb1b0cbb8539d3a5e282d611f653ce52345f30ca"
 }

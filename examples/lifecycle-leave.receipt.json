@@ -1,9 +1,9 @@
 {
   "ok": true,
   "diagram_type": "lifecycle",
-  "source_hash": "82864bf070c813800fa85e4b587460b6fdbe01b4d9f9ea3c2f2a2715f44b8f27",
-  "renderer_version": "2.0.0-dev",
-  "pins_status": "none",
+  "source_hash": "2eb6e5d80d7b48946a94c920d7905f4e8c64a1922b6bacbc87e659e7bb106fb2",
+  "renderer_version": "2.1.0",
+  "pins_status": "recorded-only",
   "draft": false,
   "gates": [
     {
@@ -17,13 +17,28 @@
       "detail": "OK examples\\lifecycle-leave.candidate.svg  canvas=1180x749  states=6 transitions=6  order=identity"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:21:11",
+  "timestamp": "2026-12-14T11:14:23",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 10,
+    "max_bends_per_edge": 2
+  },
   "artifact": "examples\\lifecycle-leave.svg",
-  "artifact_hash": "42adea07c5491e0cd6caa9bc4eb5629f287665d4d1864bc3c89b52de3b0a94e3"
+  "artifact_hash": "76ce09abd84ed3a8a350fe37a53f42af5182d7e62afef25d9b44a054115dd731"
 }

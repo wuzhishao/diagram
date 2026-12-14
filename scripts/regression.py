@@ -6,7 +6,8 @@
   python scripts/regression.py --json     # 机器可读输出
 
 判定:
-  1) 每个 examples/*.json:按 diagram_type 选渲染器 → 渲染到临时目录 → check 全绿;
+  0) 先跑 scripts/tests 下的单元测试(几何契约库);
+  1) 每个 examples/*.json:按 diagram_type 选渲染器 → 渲染到临时目录 → 几何契约门 → check 全绿;
      若存在同名 .svg 基线 → 逐字节比对(哈希)。
   2) 每个无 .json 对应的 examples/*.svg:check 全绿。
   全部通过退出码 0;任一失败退出码 1。
@@ -24,6 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
+sys.path.insert(0, str(ROOT / "scripts" / "lib"))
+
+import geometry_contract as gc  # noqa: E402
 
 # diagram_type → 渲染器脚本(scripts/ 下);P2/P3 新图型在落地时追加
 RENDERERS = {
@@ -62,6 +66,18 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def unit_tests() -> tuple[bool, str]:
+    """先跑 scripts/tests 下的单元测试(几何契约库)。"""
+    code, out = run([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "scripts" / "tests"), "-p", "test_*.py"])
+    return code == 0, out
+
+
+def geometry_gate(svg: Path, dtype: str, data: dict) -> tuple[bool, str]:
+    """几何契约门:从渲染结果独立复核(与 finalize 用同一个契约库、同一个入口)。"""
+    ok, diags, _ = gc.gate(svg.read_text(encoding="utf-8"), dtype, gc.declared_counts(dtype, data))
+    return ok, "; ".join(f"{d['rule']} {d['message']}" for d in diags)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="输出机器可读 JSON 摘要")
@@ -69,6 +85,11 @@ def main(argv: list[str] | None = None) -> int:
 
     results: list[dict] = []
     all_ok = True
+
+    tests_ok, tests_out = unit_tests()
+    results.append({"item": "scripts/tests", "type": "unittest", "ok": tests_ok,
+                    "stage": "unittest" if tests_ok else "unittest-fail", "detail": "" if tests_ok else tests_out.strip()[-400:]})
+    all_ok = all_ok and tests_ok
 
     json_files = sorted(p for p in EXAMPLES.glob("*.json") if not p.name.endswith(".receipt.json"))
     for jf in json_files:
@@ -92,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
             entry = {"item": jf.name, "type": dtype, "render_ok": code == 0}
             if code != 0:
                 entry.update(ok=False, stage="render", error=out.strip()[-400:])
+                results.append(entry)
+                all_ok = False
+                continue
+            geo_ok, geo_detail = geometry_gate(out_svg, dtype, data)
+            entry["geometry_ok"] = geo_ok
+            if not geo_ok:
+                entry.update(ok=False, stage="geometry", detail=geo_detail)
                 results.append(entry)
                 all_ok = False
                 continue
@@ -127,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         for r in results:
             mark = "PASS" if r.get("ok") else "FAIL"
             line = f"[{mark}] {r['item']}"
+            if "geometry_ok" in r:
+                line += f" 几何契约={r['geometry_ok']}"
             if "byte_same_as_baseline" in r:
                 line += f" 字节一致={r['byte_same_as_baseline']}"
             if not r.get("ok"):

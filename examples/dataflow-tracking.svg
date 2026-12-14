@@ -7,46 +7,46 @@
 <rect data-graph-role="background" x="0" y="0" width="1200" height="56" fill="#ECEFF1"/>
 <text data-graph-role="decoration" x="24" y="36" font-size="26" font-weight="bold" fill="#263238">订单埋点数据流</text>
 <text data-graph-role="decoration" x="24" y="82" font-size="14" fill="#607D8B">橙=本次改动链路(下单事件接入);队列=削峰</text>
-<rect data-graph-role="decoration" x="24" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="collect" x="24" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="138" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">采集</text>
-<rect data-graph-role="decoration" x="316" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="gate" x="316" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="430" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">接入网关</text>
-<rect data-graph-role="decoration" x="608" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="store" x="608" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="722" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">存储</text>
-<rect data-graph-role="decoration" x="900" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
+<rect data-graph-role="container" data-container-id="consume" x="900" y="107" width="228" height="303" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>
 <text data-graph-role="decoration" x="1014" y="131" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">消费</text>
-<path data-graph-role="edge" d="M 214 187 L 277.0 187.0 Q 284 187 284.0 180.0 L 284.0 180.0 Q 284 173 291.0 173.0 L 354 173" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<path data-graph-role="edge" data-edge-id="e0" data-source="app" data-target="gw" d="M 214 187 L 277.0 187.0 Q 284 187 284.0 180.0 L 284.0 180.0 Q 284 173 291.0 173.0 L 354 173" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <text x="284" y="174" font-size="14" fill="#37474F">HTTPS</text>
-<path data-graph-role="edge" d="M 214 315 L 298.0 315.0 Q 306 315 306.0 307.0 L 306.0 208.0 Q 306 200 314.0 200.0 L 354 200" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-graph-role="edge" data-edge-id="e1" data-source="srv" data-target="gw" d="M 214 315 L 298.0 315.0 Q 306 315 306.0 307.0 L 306.0 208.0 Q 306 200 314.0 200.0 L 354 200" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
 <text x="306" y="251" font-size="14" fill="#37474F">内网直发</text>
-<path data-graph-role="edge" d="M 430 228 L 430 274" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<path data-graph-role="edge" d="M 506 328 L 613.5 328.0 Q 620 328 620.0 321.5 L 620.0 321.5 Q 620 315 626.5 315.0 L 646 315" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<path data-graph-role="edge" d="M 506 301 L 590.0 301.0 Q 598 301 598.0 293.0 L 598.0 195.0 Q 598 187 606.0 187.0 L 646 187" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<path data-graph-role="edge" d="M 798 187 L 938 187" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
-<path data-graph-role="edge" d="M 798 315 L 938 315" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-graph-role="edge" data-edge-id="e2" data-source="gw" data-target="kafka" d="M 430 228 L 430 274" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-graph-role="edge" data-edge-id="e3" data-source="kafka" data-target="lake" d="M 506 328 L 613.5 328.0 Q 620 328 620.0 321.5 L 620.0 321.5 Q 620 315 626.5 315.0 L 646 315" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-graph-role="edge" data-edge-id="e4" data-source="kafka" data-target="es" d="M 506 301 L 590.0 301.0 Q 598 301 598.0 293.0 L 598.0 195.0 Q 598 187 606.0 187.0 L 646 187" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<path data-graph-role="edge" data-edge-id="e5" data-source="es" data-target="rt" d="M 798 187 L 938 187" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
+<path data-graph-role="edge" data-edge-id="e6" data-source="lake" data-target="labeljob" d="M 798 315 L 938 315" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
 <text x="822" y="307" font-size="14" fill="#37474F">T+1 批</text>
-<rect data-graph-role="node" x="63" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="app" data-shape="rect" x="63" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="138" y="181" font-size="16" text-anchor="middle" fill="#263238">客户端 SDK</text>
 <text x="138" y="205" font-size="16" text-anchor="middle" fill="#263238">批量上报</text>
-<rect data-graph-role="node" x="63" y="275" width="150" height="80" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="srv" data-shape="rect" x="63" y="275" width="150" height="80" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
 <text x="138" y="309" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">服务端埋点</text>
 <text x="138" y="333" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">下单事件(新)</text>
-<rect data-graph-role="node" x="355" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="gw" data-shape="rect" x="355" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="430" y="181" font-size="16" text-anchor="middle" fill="#263238">接入网关</text>
 <text x="430" y="205" font-size="16" text-anchor="middle" fill="#263238">校验/归一</text>
-<rect data-graph-role="node" x="355" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="kafka" data-shape="rect" x="355" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="430" y="309" font-size="16" text-anchor="middle" fill="#263238">消息队列</text>
 <text x="430" y="333" font-size="16" text-anchor="middle" fill="#263238">削峰缓冲</text>
-<rect data-graph-role="node" x="647" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="es" data-shape="rect" x="647" y="147" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="722" y="181" font-size="16" text-anchor="middle" fill="#263238">检索引擎</text>
 <text x="722" y="205" font-size="16" text-anchor="middle" fill="#263238">明细查询</text>
-<rect data-graph-role="node" x="647" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="lake" data-shape="rect" x="647" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="722" y="309" font-size="16" text-anchor="middle" fill="#263238">数据湖</text>
 <text x="722" y="333" font-size="16" text-anchor="middle" fill="#263238">原始事件</text>
-<rect data-graph-role="node" x="939" y="147" width="150" height="80" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="rt" data-shape="rect" x="939" y="147" width="150" height="80" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
 <text x="1014" y="181" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">实时看板</text>
 <text x="1014" y="205" font-size="16" text-anchor="middle" font-weight="bold" fill="#BF360C">下单转化漏斗</text>
-<rect data-graph-role="node" x="939" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect data-graph-role="node" data-node-id="labeljob" data-shape="rect" x="939" y="275" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="1014" y="309" font-size="16" text-anchor="middle" fill="#263238">标签加工</text>
 <text x="1014" y="333" font-size="16" text-anchor="middle" fill="#263238">用户分层</text>
 </svg>

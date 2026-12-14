@@ -1,8 +1,8 @@
 {
   "ok": true,
   "diagram_type": "lifecycle",
-  "source_hash": "aa1236682605fd93f5825c5a317beb588297297246ee899d0112d0135bb9ba3e",
-  "renderer_version": "2.0.0-dev",
+  "source_hash": "da07203e63a0fe50a7c6e200ab3f9419d96892791609e78096dc47e2003b4d8c",
+  "renderer_version": "2.1.0",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\lifecycle-order-pay.candidate.svg  canvas=1180x773  states=6 transitions=7  order=identity"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:21:11",
+  "timestamp": "2026-12-14T11:14:25",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 8,
+    "max_bends_per_edge": 2
+  },
   "artifact": "examples\\lifecycle-order-pay.svg",
-  "artifact_hash": "58ee6cb3867f34838709f62fad948fba9548d38d06a0a01486cde6f6be73a8b9"
+  "artifact_hash": "806ff6fccee4f06599ce2af72cecc8715294b2fec5dd5d27d022ae36e45116b7"
 }

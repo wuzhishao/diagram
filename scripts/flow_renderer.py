@@ -4,7 +4,12 @@
 输入: flow diagram.json → 输出: SVG(零坐标)
 规则(蒸馏自 diagram-design/fireworks):自上而下主链+分支右挂;胶囊=起止/矩形=步骤/菱形=判定(≤3出口,全标签)
 """
-import json, sys, io, argparse
+import json, sys, io, argparse, math
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lib.geometry_contract import GEdge, GNode, GeometryModel, make_shape, repair_all, svg_attr  # noqa: E402
 
 NODE_SEM = {
     "changed":  {"fill": "#FFF3E0", "stroke": "#E65100", "text": "#BF360C", "bold": True},
@@ -101,18 +106,11 @@ def autowrap(text, max_w, size):
         lines.append(cur)
     return lines if all(text_width(l, size) <= max_w for l in lines) else None
 
-def edge_geometry_errors(pts):
-    """连线几何守卫:每一段必须水平或竖直(规范反模式:斜线连线)。返回错误列表,空=通过。"""
-    return [f"non-orthogonal: 线段 ({x1},{y1})->({x2},{y2}) 是斜线"
-            for (x1, y1), (x2, y2) in zip(pts, pts[1:]) if x1 != x2 and y1 != y2]
-
-def on_node_boundary(p, nd, tol=6.5):
-    """端点是否落在节点边界上(容差 6.5:兼容菱形右顶点外 6px 起笔、回边右出 1px 的既有画法)。"""
-    x, y = p
-    inside = nd["x"] - tol <= x <= nd["x"] + nd["w"] + tol and nd["y"] - tol <= y <= nd["y"] + nd["h"] + tol
-    on_edge = (min(abs(x - nd["x"]), abs(x - nd["x"] - nd["w"])) <= tol
-               or min(abs(y - nd["y"]), abs(y - nd["y"] - nd["h"])) <= tol)
-    return inside and on_edge
+def label_span(pts):
+    """标签落在连线的哪一段:单段连线就是它自己;多段连线取最长的一段(标签必须贴在自己的线上)。"""
+    if len(pts) < 3:
+        return pts[0], pts[-1]
+    return max(zip(pts, pts[1:]), key=lambda seg: abs(seg[1][0] - seg[0][0]) + abs(seg[1][1] - seg[0][1]))
 
 NODE_MAX_W = 520
 
@@ -196,28 +194,19 @@ class FlowRenderer:
                 for e in outs:
                     if not e.get("label"):
                         self.errors.append(f"unlabeled-exit: 判定{nd['id']} 的出边缺标签(是/否/成功/超时…)")
-        # 线穿盒(bbox 近似,菱形按外接矩形缩 12px)
+        # F-GATE(结构规则,从 JSON 判断):fork 恰好 1 条入边、至少 2 条出边;join 至少 2 条入边、恰好 1 条出边。
+        # 连线几何(正交、端点落轮廓、不穿节点、连线不互扰)由几何契约库负责,见 route_all()。
+        in_edges = {}
         for e in self.d["edges"]:
-            pts = self.route(e)
-            s, t = self.nodes[e["from"]], self.nodes[e["to"]]
-            # 几何守卫:连线必须正交(斜线=规范反模式),端点必须落在源/目标边界上
-            for msg in edge_geometry_errors(pts):
-                self.errors.append(f"{msg} (边 {e['from']}->{e['to']})")
-            if not on_node_boundary(pts[0], s):
-                self.errors.append(f"edge-anchor: 边 {e['from']}->{e['to']} 起点 {pts[0]} 不在源节点 {e['from']} 边界上")
-            if not on_node_boundary(pts[-1], t):
-                self.errors.append(f"edge-anchor: 边 {e['from']}->{e['to']} 终点 {pts[-1]} 不在目标节点 {e['to']} 边界上")
-            for o in self.d["nodes"]:
-                if o["id"] in (s["id"], t["id"]):
-                    continue
-                m = 12 if o["kind"] == "decision" else 0
-                r = (o["x"] + m, o["y"] + m, o["w"] - 2 * m, o["h"] - 2 * m)
-                for i in range(len(pts) - 1):
-                    (x1, y1), (x2, y2) = pts[i], pts[i + 1]
-                    if x1 == x2 and r[0] <= x1 <= r[0] + r[2] and not (max(y1, y2) < r[1] or min(y1, y2) > r[1] + r[3]):
-                        self.errors.append(f"collision: 边 {e['from']}->{e['to']} 穿过节点 {o['id']}")
-                    if y1 == y2 and r[1] <= y1 <= r[1] + r[3] and not (max(x1, x2) < r[0] or min(x1, x2) > r[0] + r[2]):
-                        self.errors.append(f"collision: 边 {e['from']}->{e['to']} 穿过节点 {o['id']}")
+            in_edges.setdefault(e["to"], []).append(e)
+        for nd in self.d["nodes"]:
+            if nd["kind"] not in ("fork", "join"):
+                continue
+            ins, outs = len(in_edges.get(nd["id"], [])), len(out_edges.get(nd["id"], []))
+            if nd["kind"] == "fork" and (ins != 1 or outs < 2):
+                self.errors.append(f"fork-gate: fork 节点{nd['id']} 应为 1 条入边、至少 2 条出边,当前 {ins} 入 {outs} 出(改用 process,或补齐分支)")
+            if nd["kind"] == "join" and (ins < 2 or outs != 1):
+                self.errors.append(f"join-gate: join 节点{nd['id']} 应为至少 2 条入边、恰好 1 条出边,当前 {ins} 入 {outs} 出(改用 process,或补齐汇聚分支)")
 
     def _route_bar(self, s, t):
         """fork/join 粗横条相关连线(一律正交)。
@@ -255,12 +244,19 @@ class FlowRenderer:
         if e.get("kind") == "back" or t["y"] < s["y"]:
             ch_x = CFG["back_cx"]
             if abs(sy - ty) < 8:
-                # 同高退化(branch 节点与判定对齐):改走目标顶进——
-                # 右出→右通道→上升到目标顶上方净空→左行→顶进(水平段避开源节点带)
+                # 同高退化(branch 节点与目标对齐):改走上方的行间净空——右出→右通道→上升到目标顶上方→左行
                 ty_top = int(t["y"]) - 26
-                tx = int(t["x"] + t["w"] / 2)
-                return [(int(s["x"] + s["w"]) + 1, int(sy)), (ch_x, int(sy)),
-                        (ch_x, ty_top), (tx, ty_top), (tx, int(t["y"]) - 1)]
+                head = [(int(s["x"] + s["w"]) + 1, int(sy)), (ch_x, int(sy)), (ch_x, ty_top)]
+                if t["kind"] == "decision":
+                    # 判定菱形:末段右移,箭头落在上方右斜边的上端,与中心入边的箭头分开、不再重叠。
+                    # fireworks 按外接矩形查碰撞,所以落点保持在外接矩形的上边线上(离斜边约 4px);
+                    # 偏移量按菱形宽高比换算,保证离中心入边的箭头至少 4px
+                    slope = t["h"] / t["w"]
+                    tx = int(t["x"] + t["w"] / 2) + int(round(4.0 * math.sqrt(1 + slope * slope) / slope))
+                    return head + [(tx, ty_top), (tx, int(t["y"]))]
+                # 其他节点:落在顶边 3/4 宽处,末段不与目标的中心入边、出边共线
+                tx = int(t["x"] + t["w"] * 0.75)
+                return head + [(tx, ty_top), (tx, int(t["y"]) - 1)]
             pts = [(int(s["x"] + s["w"]) + 1, int(sy)), (ch_x, int(sy)),
                    (ch_x, int(ty)), (int(t["x"] + t["w"]) + 1, int(ty))]
             return pts
@@ -273,6 +269,35 @@ class FlowRenderer:
         if s["kind"] == "decision":
             return [(int(s["x"] + s["w"] / 2), int(s["y"] + s["h"])), (int(s["x"] + s["w"] / 2), int(t["y"]))]
         return [(int(s["x"] + s["w"] / 2), int(s["y"] + s["h"])), (int(s["x"] + s["w"] / 2), int(t["y"]))]
+
+    def route_all(self):
+        """算完全部路由 → 几何契约检查 + 自动修复(每条连线最多 2 次,只动连线、不动节点)。
+
+        修不好的连线保持原样照常输出,由 finalize 的几何契约门拒绝交付并给出诊断(诊断只有一个来源)。
+        """
+        for e in self.d["edges"]:
+            e["_pts"] = self.route(e)
+        model = self.geometry_model()
+        self.repair_log = repair_all(model)
+        for e, gedge in zip(self.d["edges"], model.edges):
+            e["_pts"] = gedge.pts
+
+    def geometry_model(self):
+        """把布局与路由装进几何模型(契约检查与自动修复用)。"""
+        shapes = {"decision": "diamond", "fork": "bar", "join": "bar", "note": "note"}
+        model = GeometryModel("flow", canvas=(CFG["W"], self.H))
+
+        def bar_route(model, edge):  # 贴身走法:粗条与另一列节点之间沿用 _route_bar 的规则
+            s, t = self.nodes[edge.source], self.nodes[edge.target]
+            return self._route_bar(s, t) if s["kind"] in ("fork", "join") or t["kind"] in ("fork", "join") else None
+
+        model.near_route = bar_route
+        for nd in self.d["nodes"]:
+            model.add_node(GNode(nd["id"], make_shape(shapes.get(nd["kind"], "rect"), (nd["x"], nd["y"], nd["w"], nd["h"])),
+                                 note=nd["kind"] == "note"))
+        for i, e in enumerate(self.d["edges"]):
+            model.add_edge(GEdge(f"e{i}", e["from"], e["to"], list(e["_pts"])))
+        return model
 
     def _label_hits_other_edges(self, e, bbox):
         x1, y1, w, h = bbox
@@ -310,16 +335,15 @@ class FlowRenderer:
         if self.d.get("subtitle"):
             for i, ln in enumerate(self._sub_lines):
                 add(f'<text x="{W//2}" y="{54 + i * 20}" font-size="13" text-anchor="middle" fill="#546E7A">{ln}</text>')
-        # 边(两遍:先全路由缓存供标签避让,再渲染)
-        for e in self.d["edges"]:
-            e["_pts"] = self.route(e)
-        for e in self.d["edges"]:
+        # 边(路由已由 route_all() 缓存到 _pts,含自动修复结果;先全缓存再渲染,供标签避让)
+        for i, e in enumerate(self.d["edges"]):
             sem = EDGE_SEM[e.get("sem", "sync")]
             pts = e["_pts"]
             dstr = rounded_path(pts)
-            add(f'<path d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}" marker-end="url(#m{e.get("sem", "sync")})"/>')
+            # 连线不带 data-graph-role(带角色的连线,fireworks 会把交叉判为失败);只打自定义标记,供 finalize 的几何契约门解析
+            add(f'<path data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}" d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}" marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
-                p1, p2 = pts[0], pts[-1]
+                p1, p2 = label_span(pts)
                 if p1[0] == p2[0]:
                     add(f'<text x="{p1[0]+12}" y="{(p1[1]+p2[1])//2 + 5}" font-size="{CFG["font_label"]}" font-weight="bold" fill="{sem["stroke"]}">{e["label"]}</text>')
                 else:
@@ -329,26 +353,27 @@ class FlowRenderer:
         for nd in self.d["nodes"]:
             sem = NODE_SEM[nd["sem"]]
             cx, cy = nd["x"] + nd["w"] / 2, nd["y"] + nd["h"] / 2
+            mark = f'data-node-id="{svg_attr(nd["id"])}"'  # 节点标记,供 finalize 的几何契约门解析
             if nd["kind"] == "note":  # 便签:长细节外挂,黄底虚边折角
                 fold = 14
                 pts = f'{nd["x"]},{nd["y"]} {nd["x"]+nd["w"]-fold},{nd["y"]} {nd["x"]+nd["w"]},{nd["y"]} {nd["x"]+nd["w"]},{nd["y"]+fold} {nd["x"]+nd["w"]},{nd["y"]+nd["h"]} {nd["x"]},{nd["y"]+nd["h"]}'
-                add(f'<polygon points="{pts}" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.6" stroke-dasharray="5,3"/>')
+                add(f'<polygon data-graph-role="decoration" {mark} data-shape="note" points="{pts}" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.6" stroke-dasharray="5,3"/>')
                 add(f'<path d="M {nd["x"]+nd["w"]-fold} {nd["y"]} L {nd["x"]+nd["w"]-fold} {nd["y"]+fold} L {nd["x"]+nd["w"]} {nd["y"]+fold}" fill="none" stroke="#F9A825" stroke-width="1.2"/>')
                 for li, t in enumerate(nd["label"]):
                     add(f'<text x="{cx}" y="{nd["y"] + 24 + li * CFG["line_h"]}" font-size="14" text-anchor="middle" fill="#5D4037">{t}</text>')
                 continue
             if nd["kind"] in ("fork", "join"):  # v2 粗横条(同步条)
-                add(f'<rect x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="2" fill="#37474F"/>')
+                add(f'<rect data-graph-role="node" {mark} data-shape="bar" x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="2" fill="#37474F"/>')
                 if nd["label"] and nd["label"][0]:
                     add(f'<text x="{cx}" y="{nd["y"] - 6}" font-size="12" text-anchor="middle" fill="#78909C">{nd["label"][0]}</text>')
                 continue
             if nd["kind"] == "decision":
                 pts = f'{cx},{nd["y"]} {nd["x"]+nd["w"]},{cy} {cx},{nd["y"]+nd["h"]} {nd["x"]},{cy}'
-                add(f'<polygon points="{pts}" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
+                add(f'<polygon data-graph-role="node" {mark} data-shape="diamond" points="{pts}" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
             elif nd["kind"] == "terminator":
-                add(f'<rect x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="{nd["h"]//2}" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
+                add(f'<rect data-graph-role="node" {mark} data-shape="rect" x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="{nd["h"]//2}" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
             else:
-                add(f'<rect x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="10" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
+                add(f'<rect data-graph-role="node" {mark} data-shape="rect" x="{nd["x"]}" y="{nd["y"]}" width="{nd["w"]}" height="{nd["h"]}" rx="10" fill="{sem["fill"]}" stroke="{sem["stroke"]}" stroke-width="2"/>')
             fw = ' font-weight="bold"' if sem["bold"] else ''
             if nd["kind"] == "decision":  # 菱形文字垂直居中于中心(菱形上下尖,顶部区域窄)
                 n_lines = len(nd["label"])
@@ -402,7 +427,7 @@ def main():
         d = json.load(open(args.input, encoding="utf-8"))
     except Exception as ex:
         sys.stderr.write(f"错误: {ex}\n修复: 检查 JSON 语法与路径\n"); sys.exit(2)
-    r = FlowRenderer(d); r.layout(); r.validate()
+    r = FlowRenderer(d); r.layout(); r.route_all(); r.validate()
     if r.errors:
         sys.stderr.write("VALIDATION FAILED:\n" + "\n".join(f" - {e}" for e in r.errors) + "\n"); sys.exit(1)
     svg = r.render()
@@ -411,6 +436,7 @@ def main():
     open(args.output, "w", encoding="utf-8").write(svg)
     if getattr(args, "layout_dump", None):
         dump = {nd["id"]: {"x": nd["x"], "y": nd["y"], "w": nd["w"], "h": nd["h"]} for nd in d["nodes"]}
+        dump["_repair"] = r.repair_log  # 修复记录随布局导出传给 finalize(它不是布局坐标)
         with open(args.layout_dump, "w", encoding="utf-8") as f:
             json.dump(dump, f, ensure_ascii=False, indent=1)
     print(f"OK {args.output}  canvas={CFG['W']}x{r.H}  nodes={len(d['nodes'])} edges={len(d['edges'])}")

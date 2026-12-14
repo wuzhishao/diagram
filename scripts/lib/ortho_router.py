@@ -186,16 +186,3 @@ def route_all(boxes: Box, edges: list[dict]) -> dict[str, list[Pt]]:
     cand_desc = _build(_corridors(True))
     out = cand_asc if _cross_count(cand_asc) <= _cross_count(cand_desc) else cand_desc
     return out
-
-
-def hit_report(boxes: Box, routes: dict[str, list[Pt]], edges: list[dict]) -> list[str]:
-    """连线穿盒检测(报告用;渲染门应 FAIL)。"""
-    problems = []
-    for i, pts in routes.items():
-        e = edges[int(i)]
-        for oid, o in boxes.items():
-            if oid in (e["from"], e["to"]):
-                continue
-            if path_hits_rect(pts, (o["x"], o["y"], o["w"], o["h"])):
-                problems.append(f"edge {e['from']}->{e['to']} 穿过节点 {oid}")
-    return problems

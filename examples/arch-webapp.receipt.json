@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "architecture",
   "source_hash": "732b475f558375f43c191421a4d17bf5a81686ce8d3edfc98b8e33976e5b42e2",
-  "renderer_version": "2.0.0-dev",
+  "renderer_version": "2.1.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -17,13 +17,28 @@
       "detail": "OK examples\\arch-webapp.candidate.svg  canvas=1360x635  components=9 connections=8  order=identity"
     },
     {
+      "name": "geometry",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
       "name": "check",
       "ok": true,
       "detail": "{}"
     }
   ],
   "candidates": null,
-  "timestamp": "2026-10-10T16:21:10",
+  "timestamp": "2026-12-14T11:14:17",
+  "diagnostics": [],
+  "repair": {
+    "attempted": 0,
+    "applied": []
+  },
+  "soft": {
+    "crossings": 0,
+    "bends": 10,
+    "max_bends_per_edge": 2
+  },
   "artifact": "examples\\arch-webapp.svg",
-  "artifact_hash": "28ec6d028441ad0c45ef8756acd075faf5ad8a57b9fb4c448b892efb6488afea"
+  "artifact_hash": "de0aa7f4ed50e51eddb026b7ef0222fcec05f2d06639e169e89f9940a96504ce"
 }
