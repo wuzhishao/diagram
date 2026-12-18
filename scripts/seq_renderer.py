@@ -45,6 +45,16 @@ def rounded_path(pts, r=8):
     return " ".join(d)
 
 FONT = "Microsoft YaHei, PingFang SC, sans-serif"
+FRAME_FILL, FRAME_FILL_OPACITY = "#FFF9C4", 0.3     # 分组框(alt/opt)的底色;落在框里的标签底板取它叠在白底上的颜色
+MASK_FILL = "#FFFFFF"                               # 标签底板:不透明的白色——时序图图身是透明底,这里假定查看器背景是白色(深色主题下会显出白块)
+
+
+def _over_white(hex_fill: str, opacity: float) -> str:
+    """半透明色叠在白底上的实际颜色(底板必须不透明,所以直接取叠色结果)。"""
+    r, g, b = (int(hex_fill[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02X%02X%02X" % tuple(round(c * opacity + 255 * (1 - opacity)) for c in (r, g, b))
+
+
 CFG = {"head_y": 80, "head_h": 48, "head_w": 240, "msg_y0": 196, "msg_step": 56,
        "self_w": 40, "self_h": 16, "margin": 160, "font_title": 22, "font_sub": 13,
        "font_actor": 15, "font_msg": 14, "line_style_h": 64,
@@ -232,8 +242,30 @@ class SeqRenderer:
             x2 = max(x2, x1 + 14 + int(og["g_w"]) + 28)
         return {"x1": x1, "x2": x2, "y1": y1, "y2": y2, "plw": plw, "ops": op_geoms}
 
+    def _crosses_inner_lifeline(self, box, m) -> bool:
+        """标签字框是否压着中间参与者(既不是发方也不是收方)的生命线。"""
+        return any(a["id"] not in (m["from"], m["to"]) and box[0] < self.ax[a["id"]] < box[2]
+                   for a in self.d["actors"])
+
+    def _mask_fill(self, box) -> str:
+        """底板颜色:白色(假定查看器背景为白);落在分组框里时取分组框叠色后的颜色,免得露出一块白斑。"""
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        for f in self.d.get("frames", []):
+            fg = self._frame_geom(f)
+            if fg["x1"] <= cx <= fg["x2"] and fg["y1"] <= cy <= fg["y2"]:
+                return _over_white(FRAME_FILL, FRAME_FILL_OPACITY)
+        return MASK_FILL
+
+    def _emit_label(self, add, i, m, box, x, ly, ln, anchor, bold, color):
+        """写一行标签文字;字框压到中间生命线时,先垫一块不透明底板(生命线在文字处断开)。"""
+        if self._crosses_inner_lifeline(box, m):
+            add(f'<rect data-graph-role="decoration" data-mask-of="m{i}" x="{box[0]:.1f}" y="{box[1]:.1f}" '
+                f'width="{box[2] - box[0]:.1f}" height="{box[3] - box[1]:.1f}" fill="{self._mask_fill(box)}"/>')
+        add(f'<text data-graph-role="label" data-graph-bounds="{box[0]:.1f} {box[1]:.1f} {box[2]:.1f} {box[3]:.1f}" '
+            f'x="{x}" y="{ly}" font-size="{CFG["font_msg"]}" text-anchor="{anchor}" font-weight="{bold}" fill="{color}">{ln}</text>')
+
     def _check_label_geometry(self):
-        """几何门:消息标签字框 ∩ 消息线/生命线 = ∅(净空≥4px),穿线即 FAIL。"""
+        """几何门:消息标签字框 ∩ 消息线 = ∅(净空≥4px),穿线即 FAIL;标签不得压自己两端参与者的生命线(净空≥4px)。"""
         msgs = self.d["messages"]
         head_bottom = CFG["head_y"] + self._sub_dy + CFG["head_h"]
         lifeline_end = self.msg_y[-1] + 50
@@ -267,10 +299,13 @@ class SeqRenderer:
                 for (jy, jx1, jx2, j, kind) in segs:
                     if jy + 4 >= by1 and jy - 4 <= by2 and jx1 - 4 <= bx2 and jx2 + 4 >= bx1:
                         self.errors.append(f"label-line: 消息{i+1} 标签『{ln}』与消息{j+1}{kind}相交(净空<4px)")
-                for a in self.d["actors"]:
-                    axl = self.ax[a["id"]]
-                    if bx1 + 4 > axl and bx2 - 4 < axl and by2 > head_bottom and by1 < lifeline_end:
-                        self.errors.append(f"label-lifeline: 消息{i+1} 标签『{ln}』压生命线 {a['id']}")
+                # 只查这条消息自己的两个参与者(中间参与者的生命线由渲染时的标签底板遮住);一个标签只报一条
+                own = [a["id"] for a in self.d["actors"] if a["id"] in (m["from"], m["to"])
+                       and bx1 + 4 < self.ax[a["id"]] < bx2 - 4]
+                if own and by2 > head_bottom and by1 < lifeline_end:
+                    span = abs(self.ax[m["from"]] - self.ax[m["to"]])
+                    self.errors.append(f"label-lifeline: 消息{i+1} 标签『{ln}』宽 {bx2 - bx1:.0f}px,超过两端参与者的间距 {span}px,"
+                                       f"压住了自己参与者的生命线({'、'.join(own)});请缩短标签或拆成多行")
         # label-label:相邻消息标签块字框 x 重叠时垂直净空 ≥ clear_block
         cb = CFG["clear_block"]
         for a_idx in range(len(all_boxes)):
@@ -393,7 +428,7 @@ class SeqRenderer:
         for f in self.d.get("frames", []):
             fg = self._frame_geom(f)
             x1, x2, y1, y2, plw = fg["x1"], fg["x2"], fg["y1"], fg["y2"], fg["plw"]
-            add(f'<rect data-graph-role="decoration" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="6" fill="#FFF9C4" fill-opacity="0.3" stroke="#F9A825" stroke-width="1.6" stroke-dasharray="6,4"/>')
+            add(f'<rect data-graph-role="decoration" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="6" fill="{FRAME_FILL}" fill-opacity="{FRAME_FILL_OPACITY}" stroke="#F9A825" stroke-width="1.6" stroke-dasharray="6,4"/>')
             ph = CFG["pentagon_h"]
             add(f'<polygon points="{x1},{y1} {x1+plw-12},{y1} {x1+plw},{y1+14} {x1+plw},{y1+ph} {x1},{y1+ph}" fill="#F9A825" fill-opacity="0.85" stroke="#F9A825" stroke-width="1"/>')
             add(f'<text x="{x1+14}" y="{y1+19}" font-size="14" font-weight="bold" fill="#4E342E">{f["label"]}</text>')
@@ -417,7 +452,7 @@ class SeqRenderer:
                     lx0 = x + 8 + CFG["self_w"] + 14
                     for ly, ln in zip(self._msg_label_ys(y, m, lines), lines):
                         bw = text_width(ln, CFG["font_msg"])
-                        add(f'<text data-graph-role="label" data-graph-bounds="{lx0:.1f} {ly-11:.1f} {lx0 + bw:.1f} {ly+4:.1f}" x="{lx0}" y="{ly}" font-size="{CFG["font_msg"]}" text-anchor="start" font-weight="{bold}" fill="{sem["stroke"]}">{ln}</text>')
+                        self._emit_label(add, i, m, (lx0, ly - 11, lx0 + bw, ly + 4), lx0, ly, ln, "start", bold, sem["stroke"])
             else:
                 x1, x2 = self.ax[m["from"]], self.ax[m["to"]]
                 sx, ex = (x1 + 6, x2 - 6) if x2 > x1 else (x1 - 6, x2 + 6)
@@ -429,7 +464,7 @@ class SeqRenderer:
                     bold = "bold" if m["sem"].startswith("changed") else "normal"
                     for ly, ln in zip(self._msg_label_ys(y, m, lines), lines):
                         bw = text_width(ln, CFG["font_msg"])
-                        add(f'<text data-graph-role="label" data-graph-bounds="{mid - bw/2:.1f} {ly-11:.1f} {mid + bw/2:.1f} {ly+4:.1f}" x="{mid}" y="{ly}" font-size="{CFG["font_msg"]}" text-anchor="{anchor}" font-weight="{bold}" fill="{sem["stroke"]}">{ln}</text>')
+                        self._emit_label(add, i, m, (mid - bw / 2, ly - 11, mid + bw / 2, ly + 4), mid, ly, ln, anchor, bold, sem["stroke"])
         # 底注 callout(设计系统规范:tinted底+左色条+图标+15px;danger>warn>info 排序;内容常驻不可忽略)
         NOTE_STYLE = {
             "danger": {"bg": "#FFEBEE", "bar": "#C62828", "text": "#B71C1C", "icon": "❗", "bold": True, "label": "危险"},

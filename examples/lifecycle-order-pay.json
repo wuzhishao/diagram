@@ -97,7 +97,7 @@
   "pins": {
     "_meta": {
       "sem_hash": "ce2a92b30b7e6142d52d4348c4d8fefb9b63fda406f9167352e700c91d02b6dd",
-      "renderer_version": "2.2.0",
+      "renderer_version": "2.2.1",
       "diagram_type": "lifecycle"
     },
     "s0": {

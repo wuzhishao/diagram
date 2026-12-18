@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "architecture",
   "source_hash": "732b475f558375f43c191421a4d17bf5a81686ce8d3edfc98b8e33976e5b42e2",
-  "renderer_version": "2.2.0",
+  "renderer_version": "2.2.1",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-18T14:38:39",
+  "timestamp": "2026-12-18T16:02:52",
   "diagnostics": [],
   "repair": {
     "attempted": 0,

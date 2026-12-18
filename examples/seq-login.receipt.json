@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "sequence",
   "source_hash": "3ee332731a1ab5aa7acc8d25d6ab83babc8defdd284775c860b15aacaec13783",
-  "renderer_version": "2.2.0",
+  "renderer_version": "2.2.1",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-18T14:38:44",
+  "timestamp": "2026-12-18T16:02:56",
   "diagnostics": [],
   "repair": {
     "attempted": 0,

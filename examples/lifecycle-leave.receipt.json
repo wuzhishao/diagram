@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "lifecycle",
   "source_hash": "e86b607811be6c99ee33c6f2bceaadfc4068263eef596ee9531fac7e0f77c1b6",
-  "renderer_version": "2.2.0",
+  "renderer_version": "2.2.1",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-18T14:38:41",
+  "timestamp": "2026-12-18T16:02:54",
   "diagnostics": [],
   "repair": {
     "attempted": 0,

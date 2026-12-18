@@ -68,6 +68,7 @@ fireworks 的碰撞检测把一切 rect 当节点;泳道背景、阶段条、图
 | 泳道便签 | data-graph-role="decoration" data-node-id data-shape="note"(照常当障碍物,豁免泳道归属) |
 | 架构图边界 rect | data-graph-role="container" data-container-id |
 | 时序图生命线 | data-graph-role="decoration" data-lifeline-of |
+| 时序图消息标签的底板 rect(只在标签压到中间生命线时输出) | data-graph-role="decoration" data-mask-of=<消息 id> |
 | 节点上的徽章小块 | data-graph-role="decoration" |
 
 节点与连线标记由渲染器自动输出;几何契约门**只认标记**,没有标记的元素不进模型。直出 SVG 时人工必加,漏加即误报洪水。

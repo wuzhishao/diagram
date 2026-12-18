@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "swimlane",
   "source_hash": "ea71dc84f7bf3393aa6b2756bc95a79d29678cac37c8992d48da8f461d4a8c95",
-  "renderer_version": "2.2.0",
+  "renderer_version": "2.2.1",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-18T14:38:45",
+  "timestamp": "2026-12-18T16:02:57",
   "diagnostics": [],
   "repair": {
     "attempted": 0,

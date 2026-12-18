@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "dataflow",
   "source_hash": "97e6130b8118fa0a1b59b807afdd0022c588685e0cf11a038b23dc8379c90bde",
-  "renderer_version": "2.2.0",
+  "renderer_version": "2.2.1",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-18T14:38:39",
+  "timestamp": "2026-12-18T16:02:52",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
