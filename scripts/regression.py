@@ -74,7 +74,7 @@ def unit_tests() -> tuple[bool, str]:
 
 def geometry_gate(svg: Path, dtype: str, data: dict) -> tuple[bool, str]:
     """几何契约门:从渲染结果独立复核(与 finalize 用同一个契约库、同一个入口)。"""
-    ok, diags, _ = gc.gate(svg.read_text(encoding="utf-8"), dtype, gc.declared_counts(dtype, data))
+    ok, diags, _ = gc.gate(svg.read_text(encoding="utf-8"), dtype, gc.declared_counts(dtype, data), gc.declared_labels(dtype, data))
     return ok, "; ".join(f"{d['rule']} {d['message']}" for d in diags)
 
 

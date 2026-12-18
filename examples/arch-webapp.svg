@@ -13,32 +13,32 @@
 <rect data-graph-role="decoration" x="12" y="459" width="1336" height="138" rx="10" fill="#FAFAFA" stroke="#ECEFF1" stroke-width="1"/>
 <text data-graph-role="decoration" x="24" y="475" font-size="15" font-weight="bold" fill="#78909C">数据层</text>
 <rect data-graph-role="container" data-container-id="tz" x="366" y="279" width="628" height="322" rx="14" fill="none" stroke="#8E24AA" stroke-width="2" stroke-dasharray="6,4"/>
-<rect x="366" y="279" width="90.0" height="26" rx="6" fill="#8E24AA"/>
-<text x="376" y="297" font-size="14" font-weight="bold" fill="#FFFFFF">内网信任区</text>
-<path data-graph-role="edge" data-edge-id="e0" data-source="cdn" data-target="web" d="M 546 169 L 604 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="575" y="161" font-size="14" text-anchor="middle" fill="#37474F">页面下发</text>
-<path data-graph-role="edge" data-edge-id="e1" data-source="web" data-target="lb" d="M 756 169 L 814 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="785" y="161" font-size="14" text-anchor="middle" fill="#37474F">API 请求</text>
-<path data-graph-role="edge" data-edge-id="e2" data-source="lb" data-target="api" d="M 890 209 L 890.0 216.0 Q 890 223 883.0 223.0 L 471.0 223.0 Q 463 223 463.0 231.0 L 463 305" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<rect x="366" y="279" width="90.0" height="26" rx="6" fill="#FFFFFF" stroke="#8E24AA" stroke-width="1.5"/>
+<text x="376" y="297" font-size="14" font-weight="bold" fill="#8E24AA">内网信任区</text>
+<path data-graph-role="edge" data-edge-id="e0" data-source="cdn" data-target="web" d="M 535 169 L 601 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text data-graph-role="label" data-graph-bounds="540.0 148.0 596.0 163.5" data-label-of="e0" x="568" y="160" font-size="14" text-anchor="middle" fill="#37474F">页面下发</text>
+<path data-graph-role="edge" data-edge-id="e1" data-source="web" data-target="lb" d="M 753 169 L 825 169" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text data-graph-role="label" data-graph-bounds="758.3 148.0 819.7 163.5" data-label-of="e1" x="789" y="160" font-size="14" text-anchor="middle" fill="#37474F">API 请求</text>
+<path data-graph-role="edge" data-edge-id="e2" data-source="lb" data-target="api" d="M 901 209 L 901.0 216.0 Q 901 223 894.0 223.0 L 471.0 223.0 Q 463 223 463.0 231.0 L 463 305" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path data-graph-role="edge" data-edge-id="e3" data-source="api" data-target="auth" d="M 539 345 L 597 345" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="568" y="337" font-size="14" text-anchor="middle" fill="#37474F">鉴权</text>
+<text data-graph-role="label" data-graph-bounds="554.0 324.0 582.0 339.5" data-label-of="e3" x="568" y="336" font-size="14" text-anchor="middle" fill="#37474F">鉴权</text>
 <path data-graph-role="edge" data-edge-id="e4" data-source="api" data-target="pg" d="M 425 385 L 425.0 435.0 Q 425 443 433.0 443.0 L 462.0 443.0 Q 470 443 470.0 451.0 L 470 481" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="447" y="435" font-size="14" text-anchor="middle" fill="#37474F">读写</text>
+<text data-graph-role="label" data-graph-bounds="431.0 406.0 459.0 421.5" data-label-of="e4" x="445" y="418" font-size="14" text-anchor="middle" fill="#37474F">读写</text>
 <path data-graph-role="edge" data-edge-id="e5" data-source="api" data-target="cache" d="M 463 385 L 463.0 413.0 Q 463 421 471.0 421.0 L 672.0 421.0 Q 680 421 680.0 429.0 L 680 481" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="571" y="413" font-size="14" text-anchor="middle" fill="#37474F">读缓存</text>
+<text data-graph-role="label" data-graph-bounds="551.0 427.0 593.0 442.5" data-label-of="e5" x="572" y="439" font-size="14" text-anchor="middle" fill="#37474F">读缓存</text>
 <path data-graph-role="edge" data-edge-id="e6" data-source="api" data-target="mq" d="M 500 385 L 500.0 392.0 Q 500 399 507.0 399.0 L 882.0 399.0 Q 890 399 890.0 407.0 L 890 481" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<text x="695" y="391" font-size="14" text-anchor="middle" fill="#37474F">任务投递</text>
-<path data-graph-role="edge" data-edge-id="e7" data-source="mq" data-target="worker" d="M 966 528 L 1020.0 528.0 Q 1028 528 1028.0 520.0 L 1028.0 353.0 Q 1028 345 1020.0 345.0 L 973 345" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<text x="969" y="520" font-size="14" text-anchor="middle" fill="#37474F">消费</text>
-<rect data-graph-role="node" data-node-id="cdn" data-shape="rect" x="395" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
-<text x="470" y="163" font-size="16" text-anchor="middle" fill="#37474F">CDN</text>
-<text x="470" y="187" font-size="16" text-anchor="middle" fill="#37474F">静态资源分发</text>
-<rect data-graph-role="node" data-node-id="web" data-shape="rect" x="605" y="129" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
-<text x="680" y="163" font-size="16" text-anchor="middle" fill="#263238">Web 前端</text>
-<text x="680" y="187" font-size="16" text-anchor="middle" fill="#263238">SPA</text>
-<rect data-graph-role="node" data-node-id="lb" data-shape="rect" x="815" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
-<text x="890" y="163" font-size="16" text-anchor="middle" fill="#37474F">负载均衡</text>
-<text x="890" y="187" font-size="16" text-anchor="middle" fill="#37474F">HTTPS 终止</text>
+<text data-graph-role="label" data-graph-bounds="764.0 405.0 820.0 420.5" data-label-of="e6" x="792" y="417" font-size="14" text-anchor="middle" fill="#37474F">任务投递</text>
+<path data-graph-role="edge" data-edge-id="e7" data-source="mq" data-target="worker" d="M 966 528 L 1024.0 528.0 Q 1032 528 1032.0 520.0 L 1032.0 353.0 Q 1032 345 1024.0 345.0 L 973 345" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
+<text data-graph-role="label" data-graph-bounds="1038.0 429.0 1066.0 444.5" data-label-of="e7" x="1052" y="441" font-size="14" text-anchor="middle" fill="#37474F">消费</text>
+<rect data-graph-role="node" data-node-id="cdn" data-shape="rect" x="384" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
+<text x="459" y="163" font-size="16" text-anchor="middle" fill="#37474F">CDN</text>
+<text x="459" y="187" font-size="16" text-anchor="middle" fill="#37474F">静态资源分发</text>
+<rect data-graph-role="node" data-node-id="web" data-shape="rect" x="602" y="129" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<text x="677" y="163" font-size="16" text-anchor="middle" fill="#263238">Web 前端</text>
+<text x="677" y="187" font-size="16" text-anchor="middle" fill="#263238">SPA</text>
+<rect data-graph-role="node" data-node-id="lb" data-shape="rect" x="826" y="129" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2"/>
+<text x="901" y="163" font-size="16" text-anchor="middle" fill="#37474F">负载均衡</text>
+<text x="901" y="187" font-size="16" text-anchor="middle" fill="#37474F">HTTPS 终止</text>
 <rect data-graph-role="node" data-node-id="api" data-shape="rect" x="388" y="305" width="150" height="80" rx="10" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="463" y="339" font-size="16" text-anchor="middle" fill="#263238">API 服务</text>
 <text x="463" y="363" font-size="16" text-anchor="middle" fill="#263238">REST · 无状态</text>

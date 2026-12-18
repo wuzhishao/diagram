@@ -7,11 +7,11 @@
 <text x="590" y="54" font-size="13" text-anchor="middle" fill="#546E7A">驳回→员工修改→重新提交=回边循环;批准走 HR 备案主线</text>
 <path data-edge-id="e0" data-source="start" data-target="d1" d="M 370 160 L 370 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path data-edge-id="e1" data-source="d1" data-target="hr" d="M 370 316 L 370 364" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="382" y="345" font-size="14" font-weight="bold" fill="#37474F">批准</text>
+<text data-graph-role="label" data-graph-bounds="382.0 333.0 410.0 348.5" data-label-of="e1" x="382" y="345" font-size="14" text-anchor="start" font-weight="bold" fill="#37474F">批准</text>
 <path data-edge-id="e2" data-source="d1" data-target="fix" d="M 516 262 L 720 262" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="618" y="252" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">驳回</text>
-<path data-edge-id="e3" data-source="fix" data-target="d1" d="M 1061 262 L 1060.5 262.0 Q 1060 262 1060.0 261.5 L 1060.0 190.0 Q 1060 182 1052.0 182.0 L 389.0 182.0 Q 381 182 381.0 190.0 L 381 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="720" y="172" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">重新提交</text>
+<text data-graph-role="label" data-graph-bounds="604.0 240.0 632.0 255.5" data-label-of="e2" x="618" y="252" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">驳回</text>
+<path data-edge-id="e3" data-source="fix" data-target="d1" d="M 890 220 L 890.0 190.0 Q 890 182 882.0 182.0 L 389.0 182.0 Q 381 182 381.0 190.0 L 381 208" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
+<text data-graph-role="label" data-graph-bounds="607.0 160.0 663.0 175.5" data-label-of="e3" x="635" y="172" font-size="14" text-anchor="middle" font-weight="bold" fill="#37474F">重新提交</text>
 <path data-edge-id="e4" data-source="hr" data-target="end1" d="M 370 448 L 370 496" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <rect data-graph-role="node" data-node-id="start" data-shape="rect" x="200" y="100" width="340" height="60" rx="30" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="370.0" y="126" font-size="16" text-anchor="middle" fill="#263238">开始:员工提交请假</text>

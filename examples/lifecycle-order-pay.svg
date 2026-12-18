@@ -6,19 +6,19 @@
 <text data-graph-role="decoration" x="24" y="38" font-size="26" font-weight="bold" fill="#263238">订单支付状态机</text>
 <text data-graph-role="decoration" x="24" y="84" font-size="14" fill="#607D8B">支付链路核心状态;重试上限 3 次后关单</text>
 <path data-graph-role="edge" data-edge-id="e0" data-source="s0" data-target="s1" d="M 590 149 L 590 239" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="590" y="141" font-size="14" text-anchor="middle" fill="#37474F">下单成功</text>
+<text data-graph-role="label" data-graph-bounds="596.0 196.0 652.0 211.5" data-label-of="e0" x="624" y="208" font-size="14" text-anchor="middle" fill="#37474F">下单成功</text>
 <path data-graph-role="edge" data-edge-id="e1" data-source="s1" data-target="sw" d="M 590 296 L 590 378" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="590" y="288" font-size="14" text-anchor="middle" fill="#37474F">调起支付</text>
+<text data-graph-role="label" data-graph-bounds="596.0 329.0 652.0 344.5" data-label-of="e1" x="624" y="341" font-size="14" text-anchor="middle" fill="#37474F">调起支付</text>
 <path data-graph-role="edge" data-edge-id="e2" data-source="sw" data-target="sF" d="M 555 459 L 555.0 466.0 Q 555 473 548.0 473.0 L 386.0 473.0 Q 378 473 378.0 481.0 L 378 563" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="466" y="451" font-size="14" text-anchor="middle" fill="#37474F">回调成功</text>
+<text data-graph-role="label" data-graph-bounds="438.0 452.0 494.0 467.5" data-label-of="e2" x="466" y="464" font-size="14" text-anchor="middle" fill="#37474F">回调成功</text>
 <path data-graph-role="edge" data-edge-id="e3" data-source="sw" data-target="sr" d="M 625 459 L 625.0 509.0 Q 625 517 633.0 517.0 L 744.0 517.0 Q 752 517 752.0 525.0 L 752 543" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="688" y="451" font-size="14" text-anchor="middle" fill="#37474F">失败/取消</text>
+<text data-graph-role="label" data-graph-bounds="656.1 496.0 719.9 511.5" data-label-of="e3" x="688" y="508" font-size="14" text-anchor="middle" fill="#37474F">失败/取消</text>
 <path data-graph-role="edge" data-edge-id="e4" data-source="sr" data-target="sw" d="M 823 583 L 870.0 583.0 Q 878 583 878.0 575.0 L 878.0 427.0 Q 878 419 870.0 419.0 L 661 419" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="742" y="411" font-size="14" text-anchor="middle" fill="#37474F">重试</text>
+<text data-graph-role="label" data-graph-bounds="756.0 398.0 784.0 413.5" data-label-of="e4" x="770" y="410" font-size="14" text-anchor="middle" fill="#37474F">重试</text>
 <path data-graph-role="edge" data-edge-id="e5" data-source="sw" data-target="se" d="M 590 459 L 590.0 487.0 Q 590 495 582.0 495.0 L 548.0 495.0 Q 540 495 540.0 503.0 L 540 555" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="565" y="451" font-size="14" text-anchor="middle" fill="#37474F">超时关单</text>
+<text data-graph-role="label" data-graph-bounds="546.0 517.0 602.0 532.5" data-label-of="e5" x="574" y="529" font-size="14" text-anchor="middle" fill="#37474F">超时关单</text>
 <path data-graph-role="edge" data-edge-id="e6" data-source="sr" data-target="se" d="M 681 583 L 611 583" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="646" y="575" font-size="14" text-anchor="middle" fill="#37474F">超 3 次</text>
+<text data-graph-role="label" data-graph-bounds="622.5 562.0 669.5 577.5" data-label-of="e6" x="646" y="574" font-size="14" text-anchor="middle" fill="#37474F">超 3 次</text>
 <circle data-graph-role="node" data-node-id="s0" data-shape="circle" cx="590" cy="135" r="13" fill="#37474F"/>
 <rect data-graph-role="node" data-node-id="s1" data-shape="rect" x="520" y="239" width="140" height="56" rx="16" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="590" y="273" font-size="16" text-anchor="middle" fill="#263238">待支付</text>

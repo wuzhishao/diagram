@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "flow",
   "source_hash": "c8f24f68122a9594b7e2d52a66a5aea21dbee834299a5896a41e1b83c71e5f14",
-  "renderer_version": "2.1.0",
+  "renderer_version": "2.2.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:19",
+  "timestamp": "2026-12-18T14:38:40",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -36,9 +36,10 @@
   },
   "soft": {
     "crossings": 0,
-    "bends": 3,
-    "max_bends_per_edge": 3
+    "bends": 2,
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\flow-approval-back.svg",
-  "artifact_hash": "4616af94d5dc61efb4ddab3fb793336da0016e6b14b716eb51b81ab76a4ad724"
+  "artifact_hash": "e6b11e81bf845193fa153e233c425976d2e3035e771854d91383cae6f6a10cc1"
 }

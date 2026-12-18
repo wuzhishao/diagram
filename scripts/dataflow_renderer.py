@@ -3,8 +3,9 @@
 
 - stages[] 声明=纵向阶段带(左→右,序=声明序;带标签置顶)
 - 节点带内竖排居中;带内定序按输入序(血缘图顺序=声明叙事)
-- 边:水平优先——右出→列间隙走廊→左进;同源多出边沿右边等分出(按目标 y 序),
+- 边:水平优先——右出→列间隙走廊→左进;目标整行在源上方时改走 L 形、从目标底部进;同源多出边沿右边等分出(按目标 y 序),
   同目标多入边沿左边等分进(按源 y 序),防共 stem/扇出交叉
+- 连线标签按共享的候选顺序放置(不压节点、不压线、不压别的标签);相邻阶段带为跨阶段标签让位
 - 复杂度预算:≤6 阶段、≤18 节点
 """
 from __future__ import annotations
@@ -12,14 +13,16 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lib.geometry import rounded_path  # noqa: E402
+from lib.geometry import path_hits_rect, rounded_path  # noqa: E402
 from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
+from lib.label_placement import label_attrs, label_field  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
 
@@ -79,7 +82,8 @@ class DataflowRenderer:
         for s in stages:
             col_nodes = [n for n in nodes if n.get("stage") == s["id"]]
             col_w.append(max([n["w"] for n in col_nodes] + [180]) + 48)
-        total_w = sum(col_w) + CFG["stage_gap"] * (len(stages) - 1)
+        gap_w = [max(CFG["stage_gap"], self._label_gap(si)) for si in range(len(stages) - 1)]   # 为跨阶段标签让位
+        total_w = sum(col_w) + sum(gap_w)
         W = max(1200, min(CFG["W_max"], total_w + 48))
         scale = (W - 48) / total_w if total_w > W - 48 else 1.0
         x = 24
@@ -93,14 +97,14 @@ class DataflowRenderer:
                 n["y"] = int(ys)
                 ys += n["h"] + CFG["node_gap"]
             self.stage_bands.append({"id": s["id"], "x": x, "w": cw, "label": s["label"], "bottom": ys - CFG["node_gap"] if col_nodes else CFG["top"] + 60})
-            x += cw + int(CFG["stage_gap"] * scale)
+            x += cw + (int(gap_w[si] * scale) if si < len(gap_w) else 0)   # 最后一个阶段之后没有间隙
         self.W = W
         self.H = int(max(b["bottom"] for b in self.stage_bands) + 130)
 
         # 边:右出→列间隙走廊→左进;锚点按目标/源 y 序分布
         gap_x = {}
         for si in range(len(stages) - 1):
-            gx = self.stage_bands[si]["x"] + self.stage_bands[si]["w"] + int(CFG["stage_gap"] * scale) / 2
+            gx = self.stage_bands[si]["x"] + self.stage_bands[si]["w"] + int(gap_w[si] * scale) / 2
             gap_x[si] = int(gx)
         gap_n: dict = {}
         src_groups: dict = defaultdict(list)
@@ -146,12 +150,36 @@ class DataflowRenderer:
                 self.routes[str(i)] = [(int(s["x"] + s["w"]) + 1, sy), (int(t["x"]) - 1, ty)]
             else:
                 gx = gap_x.get(si, int((s["x"] + s["w"] + t["x"]) / 2)) + gap_off.get(i, 0) * 22
-                self.routes[str(i)] = [(int(s["x"] + s["w"]) + 1, sy), (gx, sy), (gx, ty), (int(t["x"]) - 1, ty)]
+                self.routes[str(i)] = self._enter_from_bottom(s, t, sy) or [
+                    (int(s["x"] + s["w"]) + 1, sy), (gx, sy), (gx, ty), (int(t["x"]) - 1, ty)]
         self.repair_routes()  # 几何契约检查 + 自动修复;修不好的照常输出,由 finalize 拒绝交付
         for n in nodes:
             for t in n["label"]:
                 if text_width(t, CFG["font_body"]) > n["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 节点{n['id']} 文字超宽: {t}")
+
+    def _stage_of(self, nid: str) -> int:
+        return next(k for k, s in enumerate(self.d["stages"]) if s["id"] == self.nodes[nid].get("stage"))
+
+    def _label_gap(self, si: int) -> int:
+        """第 si 个阶段与下一个阶段之间,带标签的跨阶段连线需要的间隙(标签宽度 + 12);没有返回 0。"""
+        widths = [text_width(e["label"], CFG["font_label"]) + 12 for e in self.d.get("edges", [])
+                  if e.get("label") and self._stage_of(e["from"]) == si and self._stage_of(e["to"]) == si + 1]
+        return int(math.ceil(max(widths))) if widths else 0
+
+    def _enter_from_bottom(self, s, t, sy):
+        """目标整行在源上方的跨阶段连线:源右侧出 → 沿源中线右行到目标正下方 → 向上从目标底边进入。
+
+        L 形穿过任何其他节点时返回 None(退回列间隙走廊走法)。
+        """
+        if t["y"] + t["h"] > s["y"] or t["x"] <= s["x"] + s["w"]:
+            return None
+        tcx = int(t["x"] + t["w"] / 2)
+        pts = [(int(s["x"] + s["w"]) + 1, sy), (tcx, sy), (tcx, int(t["y"] + t["h"]) + 1)]
+        for o in self.nodes.values():
+            if o["id"] not in (s["id"], t["id"]) and path_hits_rect(pts, (o["x"] - 1, o["y"] - 1, o["w"] + 2, o["h"] + 2)):
+                return None
+        return pts
 
     def geometry_model(self):
         """把布局与路由装进几何模型(契约检查与自动修复用)。连线 id = routes 的键(定义序号)。"""
@@ -163,7 +191,7 @@ class DataflowRenderer:
                                                         band["w"], band["bottom"] - CFG["top"] + 76)))
         for i, e in enumerate(self.d.get("edges", [])):
             if self.routes.get(str(i)):
-                model.add_edge(GEdge(str(i), e["from"], e["to"], list(self.routes[str(i)])))
+                model.add_edge(GEdge(f"e{i}", e["from"], e["to"], list(self.routes[str(i)])))   # 连线 id 与 SVG 的 data-edge-id 一致
         return model
 
     def repair_routes(self):
@@ -171,7 +199,7 @@ class DataflowRenderer:
         model = self.geometry_model()
         self.repair_log = repair_all(model)
         for gedge in model.edges:
-            self.routes[gedge.id] = gedge.pts
+            self.routes[gedge.id[1:]] = gedge.pts   # 模型里的连线 id 是 e + 定义序号;routes 以定义序号为键
 
     def render(self) -> str:
         d = self.d
@@ -194,6 +222,7 @@ class DataflowRenderer:
         for band in self.stage_bands:
             add(f'<rect data-graph-role="container" data-container-id="{svg_attr(band["id"])}" x="{band["x"]}" y="{CFG["top"] + len(self._sub_lines) * 19 - 40}" width="{band["w"]}" height="{band["bottom"] - CFG["top"] + 76}" rx="10" fill="#FAFAFA" stroke="#ECEFF1"/>')
             add(f'<text data-graph-role="decoration" x="{int(band["x"] + band["w"] / 2)}" y="{CFG["top"] + len(self._sub_lines) * 19 - 16}" font-size="15" font-weight="bold" fill="#78909C" text-anchor="middle">{band["label"]}</text>')
+        field = label_field(self.geometry_model())    # 标签放置场;阶段带是容器,它们的边线要躲
         for i, e in enumerate(d.get("edges", [])):
             pts = self.routes.get(str(i))
             if not pts:
@@ -202,11 +231,10 @@ class DataflowRenderer:
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
             add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
-                lx = int(pts[0][0] + 24)
-                ly = int(pts[0][1] - 8)
-                if len(pts) >= 3:
-                    lx, ly = int(pts[1][0]), int((pts[1][1] + pts[2][1]) / 2 - 6)
-                add(f'<text x="{lx}" y="{ly}" font-size="{CFG["font_label"]}" fill="#37474F">{e["label"]}</text>')
+                placed = field.place(f"e{i}", pts, e["label"], CFG["font_label"])
+                if placed is not None:
+                    add(f'<text{label_attrs(placed, f"e{i}")} x="{placed.x}" y="{placed.y}" font-size="{CFG["font_label"]}" text-anchor="{placed.anchor}" fill="#37474F">{e["label"]}</text>')
+        self.errors.extend(field.collision_errors())
         for n in d["nodes"]:
             st = NODE_SEM.get(n.get("sem", "existing"), NODE_SEM["existing"])
             cx = n["x"] + n["w"] / 2
@@ -240,6 +268,9 @@ def main():
         sys.stderr.write("VALIDATION FAILED:\n" + "\n".join(f" - {e}" for e in r.errors) + "\n")
         sys.exit(1)
     svg = r.render()
+    if r.errors:  # render 阶段(标签放置)追加的错误同样拦截
+        sys.stderr.write("VALIDATION FAILED:\n" + "\n".join(f" - {e}" for e in r.errors) + "\n")
+        sys.exit(1)
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {n["id"]: {"x": n["x"], "y": n["y"], "w": n["w"], "h": n["h"]} for n in d["nodes"]}

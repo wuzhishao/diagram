@@ -3,6 +3,7 @@
 此前的门序、回执字段只靠临时目录里的一次性脚本验证过,regression.py 也不跑 finalize。
 运行: python -m unittest discover -s scripts/tests -p "test_*.py"
 """
+import io
 import json
 import os
 import re
@@ -11,8 +12,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "examples"
+sys.path.insert(0, str(ROOT / "scripts" / "lib"))
+
+import geometry_contract as gc  # noqa: E402
+
+TOO_LONG_LABEL = "这个标签特别特别长肯定放不下呀呀呀呀"   # 比"主管审批 → 员工修改申请"两个节点之间的空当还宽,放不下
 
 # 状态图里常见的一幕:带自转移的状态同时有一条从顶部进入的入边,两个箭头的落点只差 1 像素。
 # 修复阶梯没有自环的走法——渲染器照常输出,由 finalize 拒绝交付并点名这条连线。
@@ -54,7 +62,8 @@ def finalize(src: Path, out: Path) -> tuple[int, str, dict]:
 
 
 class FinalizeGeometryGateTest(unittest.TestCase):
-    """整个类只跑三次 finalize:先让同一位置有一张合格的成品,再让它面对一次几何契约不通过的运行;另跑一张初始扇出的图。"""
+    """整个类只跑四次 finalize:先让同一位置有一张合格的成品,再让它面对一次几何契约不通过的运行;
+    另跑一张初始扇出的图、一张标签放不下的图。"""
 
     @classmethod
     def setUpClass(cls):
@@ -63,6 +72,10 @@ class FinalizeGeometryGateTest(unittest.TestCase):
         cls.out = cls.dir / "out.svg"
         for name, data in (("back.json", BACK_TO_INITIAL), ("loop.json", SELF_LOOP), ("fanout.json", INITIAL_FANOUT)):
             (cls.dir / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        blocked = json.loads((EXAMPLES / "flow-approval-back.json").read_text(encoding="utf-8"))
+        next(e for e in blocked["edges"] if e["from"] == "d1" and e["to"] == "fix")["label"] = TOO_LONG_LABEL
+        (cls.dir / "blocked.json").write_text(json.dumps(blocked, ensure_ascii=False), encoding="utf-8")
+        cls.blocked = finalize(cls.dir / "blocked.json", cls.dir / "blocked.svg")
         cls.passed = finalize(cls.dir / "back.json", cls.out)
         cls.old_artifact = cls.out.read_bytes()
         cls.failed = finalize(cls.dir / "loop.json", cls.out)
@@ -91,7 +104,8 @@ class FinalizeGeometryGateTest(unittest.TestCase):
         self.assertEqual((code, rec["ok"], stdout.strip().splitlines()[-1]), (0, True, "FINALIZE OK"))
         self.assertTrue(all(g["ok"] for g in rec["gates"]))
         self.assertEqual(rec["repair"], {"attempted": 1, "applied": [{"edge": "s1->s0", "attempt": 2}]})
-        self.assertEqual((rec["diagnostics"], sorted(rec["soft"])), ([], ["bends", "crossings", "max_bends_per_edge"]))
+        self.assertEqual((rec["diagnostics"], sorted(rec["soft"])),
+                         ([], ["bends", "crossings", "labels_on_border", "max_bends_per_edge"]))
         self.assertIn("L 603.0 116.0", self.old_artifact.decode("utf-8"))   # 修复后的箭头落在圆的右顶点
         self.assertFalse(self.out.with_suffix(".candidate.svg").exists())
 
@@ -112,6 +126,33 @@ class FinalizeGeometryGateTest(unittest.TestCase):
         line = next(ln for ln in stdout.splitlines() if ln.startswith("[FAIL] geometry"))
         self.assertIn("s1->s1", line)
         self.assertNotIn("已尝试", line)                                    # 没试过,就不能说"已尝试 N 种走法"
+
+    def test_geometry_gate_is_told_how_many_labels_the_input_declares(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import finalize  # noqa: E402
+        data = json.loads((EXAMPLES / "flow-approval-back.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            argv = ["finalize.py", "flow", str(EXAMPLES / "flow-approval-back.json"), str(Path(td) / "wired.svg")]
+            with mock.patch.object(finalize.gc, "gate", wraps=finalize.gc.gate) as spy, \
+                    mock.patch.object(sys, "argv", argv), mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(finalize.main(), 0)
+        self.assertEqual(spy.call_args.args[2:], (gc.declared_counts("flow", data), gc.declared_labels("flow", data)))
+
+    def test_regression_gate_is_told_how_many_labels_the_input_declares(self):
+        import regression  # noqa: E402
+        data = json.loads((EXAMPLES / "flow-approval-back.json").read_text(encoding="utf-8"))
+        with mock.patch.object(regression.gc, "gate", wraps=regression.gc.gate) as spy:
+            regression.geometry_gate(EXAMPLES / "flow-approval-back.svg", "flow", data)
+        self.assertEqual(spy.call_args.args[3], gc.declared_labels("flow", data))
+
+    def test_unplaceable_label_stops_at_the_render_gate(self):
+        code, _, rec = self.blocked
+        self.assertEqual((code, rec["ok"]), (1, False))
+        gates = {g["name"]: g for g in rec["gates"]}
+        self.assertEqual((gates["schema"]["ok"], gates["render"]["ok"], gates["geometry"]["ok"]), (True, False, False))
+        self.assertIn(f"label-collision: 连线 e2(d1->fix) 的标签「{TOO_LONG_LABEL}」", gates["render"]["detail"])
+        self.assertFalse((self.dir / "blocked.svg").exists())
+        self.assertFalse((self.dir / "blocked.candidate.svg").exists())
 
     def test_tried_suffix_reports_only_real_attempts(self):
         sys.path.insert(0, str(ROOT / "scripts"))

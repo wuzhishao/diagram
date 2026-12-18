@@ -293,7 +293,7 @@ class FromSvgTest(unittest.TestCase):
         self.assertEqual((m.nodes["db"].shape.kind, m.nodes["db"].shape.box, m.nodes["db"].shape.bulge),
                          ("cylinder", (500.0, 505.0, 150.0, 94.0), 12.0))
         self.assertEqual([(e.id, e.source, e.target) for e in m.edges], [("e0", "n1", "d1"), ("e1", "fk", "db")])
-        self.assertEqual(gc.soft_metrics(m), {"crossings": 0, "bends": 2, "max_bends_per_edge": 1})
+        self.assertEqual(gc.soft_metrics(m), {"crossings": 0, "bends": 2, "max_bends_per_edge": 1, "labels_on_border": 0})
 
     def test_sequence_markers(self):
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">'
@@ -337,7 +337,8 @@ class GateTest(unittest.TestCase):
     """几何契约门入口:标记不全、SVG 解析不了都要拦下,不许空转通过。"""
 
     def test_passes_when_model_is_complete_and_clean(self):
-        self.assertEqual(gc.gate(sample_svg(), "flow", (6, 2)), (True, [], {"crossings": 0, "bends": 2, "max_bends_per_edge": 1}))
+        self.assertEqual(gc.gate(sample_svg(), "flow", (6, 2)),
+                         (True, [], {"crossings": 0, "bends": 2, "max_bends_per_edge": 1, "labels_on_border": 0}))
 
     def test_fails_when_markers_are_missing(self):
         self.assertEqual(gc.gate(sample_svg(), "flow", (7, 2))[1][0]["rule"], "G-MARK")   # 少一个节点的标记
@@ -504,6 +505,70 @@ class HardeningTest(unittest.TestCase):
         diag = next(d for d in gc.check(own).diagnostics if d["rule"] == "G-CLEAR")
         self.assertEqual((diag["element"]["node"], diag["fixable"]), ("a", "renderer"))   # 穿过的是自己的起点节点:确实是渲染器的问题
         self.assertIn("改图无效", diag["hint"])
+
+
+class LabelRuleTest(unittest.TestCase):
+    """标签硬规则(L-*):不压节点、不压线、不压别的标签;漏打标记报 L-MARK;跨容器边线只记软指标。"""
+
+    @staticmethod
+    def svg(labels):
+        return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600">'
+                '<rect data-graph-role="container" data-container-id="lane0" x="48" y="152" width="400" height="400"/>'
+                '<rect data-graph-role="node" data-node-id="n1" data-shape="rect" x="150" y="200" width="168" height="60"/>'
+                '<rect data-graph-role="node" data-node-id="n2" data-shape="rect" x="600" y="200" width="168" height="60"/>'
+                '<path data-edge-id="e0" data-source="n1" data-target="n2" d="M 318 230 L 599 230"/>'
+                + "".join(f'<text data-graph-role="label" data-graph-bounds="{b}" data-label-of="{e}" x="0" y="0" '
+                          f'font-size="14" text-anchor="middle">{t}</text>' for b, t, e in labels)
+                + '</svg>')
+
+    def test_clean_label_passes_and_is_parsed(self):
+        m = gc.from_svg(self.svg([("430 200 486 215", "驳回", "e0")]), "flow")
+        self.assertEqual([(l.text, l.frame, l.edge) for l in m.labels], [("驳回", (430.0, 200.0, 486.0, 215.0), "e0")])
+        self.assertEqual(gc.check(m).diagnostics, [])
+
+    def test_label_on_a_node(self):
+        diag = gc.check(gc.from_svg(self.svg([("260 205 316 220", "驳回", "e0")]), "flow")).diagnostics[0]
+        self.assertEqual((diag["rule"], diag["element"], diag["fixable"]),
+                         ("L-NODE", {"label": "驳回", "edge": "e0", "node": "n1"}, "renderer"))
+        self.assertIn("标签「驳回」压住了节点 n1", diag["message"])
+
+    def test_label_on_an_edge_including_its_own(self):
+        diag = gc.check(gc.from_svg(self.svg([("430 222 486 238", "驳回", "e0")]), "flow")).diagnostics[0]
+        self.assertEqual((diag["rule"], diag["element"]["other"]), ("L-EDGE", "n1->n2"))
+        self.assertIn("压在了连线 n1->n2 上", diag["message"])
+
+    def test_label_on_another_label(self):
+        m = gc.from_svg(self.svg([("430 200 486 215", "重新提交", "e0"), ("440 205 496 220", "驳回", "e0")]), "flow")
+        self.assertEqual([(d["rule"], d["element"]["label"], d["element"]["other"]) for d in gc.check(m).diagnostics],
+                         [("L-LABEL", "重新提交", "驳回")])
+
+    def test_clearance_is_two_pixels(self):
+        two = gc.check(gc.from_svg(self.svg([("430 213 486 228", "驳回", "e0")]), "flow")).diagnostics       # 字框底离线正好 2px
+        closer = gc.check(gc.from_svg(self.svg([("430 213.5 486 228.5", "驳回", "e0")]), "flow")).diagnostics  # 1.5px
+        self.assertEqual((rules(two), rules(closer)), ([], ["L-EDGE"]))
+
+    def test_crossing_a_container_border_is_only_a_soft_metric(self):
+        m = gc.from_svg(self.svg([("430 200 486 215", "驳回", "e0")]), "flow")        # 字框 430–486 跨了 lane0 的右边线 x=448
+        self.assertEqual(gc.soft_metrics(m)["labels_on_border"], 1)
+        m.diagram_type = "swimlane"                                                  # 泳道图的泳道边线不算
+        self.assertEqual(gc.soft_metrics(m)["labels_on_border"], 0)
+        inside = gc.from_svg(self.svg([("300 200 356 215", "驳回", "e0")]), "flow")  # 整个在容器里
+        self.assertEqual(gc.soft_metrics(inside)["labels_on_border"], 0)
+
+    def test_declared_labels_counts_labeled_edges_and_messages(self):
+        self.assertEqual(gc.declared_labels("flow", {"edges": [{"from": "a", "to": "b", "label": "驳回"},
+                                                                {"from": "b", "to": "a"}, {"label": "  "}]}), 1)
+        self.assertEqual(gc.declared_labels("sequence", {"messages": [{"label": ["登录", "校验"]}, {"label": " "}, {}]}), 1)
+        self.assertEqual(gc.declared_labels("lifecycle", {}), 0)
+
+    def test_gate_reports_missing_label_markers(self):
+        svg = sample_svg().replace("</svg>", '<text data-graph-role="label" data-graph-bounds="700 100 728 115" '
+                                              'data-label-of="e0" x="714" y="115" font-size="14" text-anchor="middle">驳回</text></svg>')
+        self.assertEqual(gc.gate(svg, "flow", (6, 2), 1)[::2],
+                         (True, {"crossings": 0, "bends": 2, "max_bends_per_edge": 1, "labels_on_border": 0}))
+        ok, diags, soft = gc.gate(svg, "flow", (6, 2), 2)
+        self.assertEqual((ok, rules(diags), soft["labels_on_border"]), (False, ["L-MARK"], 0))
+        self.assertIn("标签 1/2", diags[0]["message"])
 
 
 if __name__ == "__main__":

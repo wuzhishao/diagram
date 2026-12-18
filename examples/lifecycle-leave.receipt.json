@@ -1,8 +1,8 @@
 {
   "ok": true,
   "diagram_type": "lifecycle",
-  "source_hash": "2eb6e5d80d7b48946a94c920d7905f4e8c64a1922b6bacbc87e659e7bb106fb2",
-  "renderer_version": "2.1.0",
+  "source_hash": "e86b607811be6c99ee33c6f2bceaadfc4068263eef596ee9531fac7e0f77c1b6",
+  "renderer_version": "2.2.0",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:23",
+  "timestamp": "2026-12-18T14:38:41",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -37,8 +37,9 @@
   "soft": {
     "crossings": 0,
     "bends": 10,
-    "max_bends_per_edge": 2
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\lifecycle-leave.svg",
-  "artifact_hash": "76ce09abd84ed3a8a350fe37a53f42af5182d7e62afef25d9b44a054115dd731"
+  "artifact_hash": "89f35050c07b0f4d74d63ddda8b15db4df675e04e40320fe782f6c73468e534b"
 }

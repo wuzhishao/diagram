@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "dataflow",
   "source_hash": "97e6130b8118fa0a1b59b807afdd0022c588685e0cf11a038b23dc8379c90bde",
-  "renderer_version": "2.1.0",
+  "renderer_version": "2.2.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:18",
+  "timestamp": "2026-12-18T14:38:39",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -36,9 +36,10 @@
   },
   "soft": {
     "crossings": 0,
-    "bends": 8,
-    "max_bends_per_edge": 2
+    "bends": 6,
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\dataflow-etl.svg",
-  "artifact_hash": "19036d46eda90fc59d93692852115021f28c860d0a465251e3e95bebb0fcf168"
+  "artifact_hash": "e753cdc30f99251492129cc5754f6945f955f45995efa0c08d7164db4d1e2ddb"
 }

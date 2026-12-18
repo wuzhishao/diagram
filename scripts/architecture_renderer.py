@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.candidate_scorer import best as best_order  # noqa: E402
 from lib.geometry import rounded_path  # noqa: E402
 from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
+from lib.label_placement import label_attrs, label_field  # noqa: E402
 from lib.ortho_router import route_all  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
@@ -180,13 +182,14 @@ class ArchRenderer:
         for li, layer in enumerate(layer_lists):
             hs = [self.nodes[n]["h"] for n in layer]
             row_h = max(hs) if hs else 40
-            total_w = sum(self.nodes[n]["w"] for n in layer) + CFG["node_gap"] * max(len(layer) - 1, 0)
+            gaps = [max(CFG["node_gap"], self._label_gap(layer[k], layer[k + 1])) for k in range(len(layer) - 1)]
+            total_w = sum(self.nodes[n]["w"] for n in layer) + sum(gaps)
             x = (CFG["W"] - total_w) / 2
-            for n in layer:
+            for k, n in enumerate(layer):
                 nd = self.nodes[n]
                 nd["x"] = int(max(x, 16))
                 nd["y"] = int(cy + (row_h - nd["h"]) / 2)
-                x += nd["w"] + CFG["node_gap"]
+                x += nd["w"] + (gaps[k] if k < len(gaps) else 0)
             label = layer_ids[li] if li < len(layer_ids) else f"自由层{li - len(layer_ids) + 1}"
             disp = next((l["label"] for l in layers if l.get("id") == label), label)
             self.layer_bands.append({"y": cy, "h": row_h, "label": disp})
@@ -199,6 +202,12 @@ class ArchRenderer:
             for t in c["label"]:
                 if text_width(t, CFG["font_body"]) > c["w"] - CFG["pad_h"] * 0.75:
                     self.errors.append(f"text-fit: 组件{c['id']} 文字超宽: {t}")
+
+    def _label_gap(self, a: str, b: str) -> int:
+        """同一层相邻的两个节点之间,带标签的连线需要的间距(标签宽度 + 12);没有这样的连线返回 0。"""
+        widths = [text_width(cn["label"], CFG["font_label"]) + 12 for cn in self.d.get("connections", [])
+                  if cn.get("label") and {cn["from"], cn["to"]} == {a, b}]
+        return int(math.ceil(max(widths))) if widths else 0
 
     def _boundary_boxes(self) -> dict:
         """边界包裹框 {边界 id: (x, y, w, h)}:按 wraps 组件外框外扩 22 / 26(渲染与几何模型同源)。"""
@@ -224,7 +233,7 @@ class ArchRenderer:
             model.add_container(GContainer(cid, box))
         for i, cn in enumerate(self.d.get("connections", [])):
             if self.routes.get(str(i)):
-                model.add_edge(GEdge(str(i), cn["from"], cn["to"], list(self.routes[str(i)])))
+                model.add_edge(GEdge(f"e{i}", cn["from"], cn["to"], list(self.routes[str(i)])))   # 连线 id 与 SVG 的 data-edge-id 一致
         return model
 
     def repair_routes(self):
@@ -232,7 +241,7 @@ class ArchRenderer:
         model = self.geometry_model()
         self.repair_log = repair_all(model)
         for gedge in model.edges:
-            self.routes[gedge.id] = gedge.pts
+            self.routes[gedge.id[1:]] = gedge.pts   # 模型里的连线 id 是 e + 定义序号;routes 以定义序号为键
 
     def render(self) -> str:
         d = self.d
@@ -267,9 +276,11 @@ class ArchRenderer:
             dash = "6,4" if b.get("kind") == "trust-zone" else "10,5"
             stroke = "#8E24AA" if b.get("kind") == "trust-zone" else "#546E7A"
             add(f'<rect data-graph-role="container" data-container-id="{svg_attr(b["id"])}" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="14" fill="none" stroke="{stroke}" stroke-width="2" stroke-dasharray="{dash}"/>')
-            add(f'<rect x="{x1}" y="{y1}" width="{text_width(b["label"], 14) + 20}" height="26" rx="6" fill="{stroke}"/>')
-            add(f'<text x="{x1 + 10}" y="{y1 + 18}" font-size="14" font-weight="bold" fill="#FFFFFF">{b["label"]}</text>')
-        # 连接
+            # 边界标签:浅底深字——小字号的白字压在深底上,屏幕抗锯齿会让它发虚
+            add(f'<rect x="{x1}" y="{y1}" width="{text_width(b["label"], 14) + 20}" height="26" rx="6" fill="#FFFFFF" stroke="{stroke}" stroke-width="1.5"/>')
+            add(f'<text x="{x1 + 10}" y="{y1 + 18}" font-size="14" font-weight="bold" fill="{stroke}">{b["label"]}</text>')
+        # 连接(标签按"候选位置 + 净空核对"放置:不压节点、不压线、不压别的标签;放不下就报错)
+        field = label_field(self.geometry_model())
         for i, cn in enumerate(d.get("connections", [])):
             pts = self.routes.get(str(i))
             if not pts:
@@ -278,11 +289,10 @@ class ArchRenderer:
             dash = f' stroke-dasharray="{sem["dash"]}"' if sem.get("dash") else ""
             add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(cn["from"])}" data-target="{svg_attr(cn["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{cn.get("sem", "sync")})"/>')
             if cn.get("label"):
-                lx = int((pts[0][0] + pts[-1][0]) / 2)
-                ly = int((pts[0][1] + pts[-1][1]) / 2 - 8)
-                if len(pts) >= 3:
-                    ly = int(pts[1][1]) - 8
-                add(f'<text x="{lx}" y="{ly}" font-size="{CFG["font_label"]}" text-anchor="middle" fill="#37474F">{cn["label"]}</text>')
+                placed = field.place(f"e{i}", pts, cn["label"], CFG["font_label"])
+                if placed is not None:
+                    add(f'<text{label_attrs(placed, f"e{i}")} x="{placed.x}" y="{placed.y}" font-size="{CFG["font_label"]}" text-anchor="{placed.anchor}" fill="#37474F">{cn["label"]}</text>')
+        self.errors.extend(field.collision_errors())
         # 组件
         for c in d["components"]:
             st = NODE_SEM.get(c.get("sem", "existing"), NODE_SEM["existing"])
@@ -340,6 +350,9 @@ def main():
             sys.stderr.write(f" ! {w}\n")
         sys.exit(1)
     svg = r.render()
+    if r.errors:  # render 阶段(标签放置)追加的错误同样拦截
+        sys.stderr.write("VALIDATION FAILED:\n" + "\n".join(f" - {e}" for e in r.errors) + "\n")
+        sys.exit(1)
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {c["id"]: {"x": c["x"], "y": c["y"], "w": c["w"], "h": c["h"]} for c in d["components"]}

@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "flow",
   "source_hash": "be3ed88029311eac4a131f820d9fd33f10ae3c76cf6596a33f5173db9fcfa1e9",
-  "renderer_version": "2.1.0",
+  "renderer_version": "2.2.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:21",
+  "timestamp": "2026-12-18T14:38:41",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -37,7 +37,8 @@
   "soft": {
     "crossings": 0,
     "bends": 1,
-    "max_bends_per_edge": 1
+    "max_bends_per_edge": 1,
+    "labels_on_border": 0
   },
   "artifact": "examples\\flow-parallel.svg",
   "artifact_hash": "d25ad0bf8592740d1e12a01deb1b0cbb8539d3a5e282d611f653ce52345f30ca"

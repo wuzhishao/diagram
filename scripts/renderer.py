@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.geometry_contract import GContainer, GEdge, GNode, GeometryModel, make_shape, repair_all, svg_attr  # noqa: E402
+from lib.label_placement import label_attrs, label_field  # noqa: E402
 
 # ---------- 布局配置(呼吸感参数,改这里全局生效) ----------
 CFG = {
@@ -468,6 +469,7 @@ class Renderer:
                 add(f'<rect data-graph-role="decoration" x="{CFG["margin"]}" y="{y}" width="{W - CFG["margin"]*2}" height="{CFG["phase_bar_h"]}" rx="8" fill="#CFD8DC" stroke="#90A4AE" stroke-width="1.6"/>')
                 add(f'<text x="{W//2}" y="{y + 24}" font-size="{CFG["font_phase"]}" text-anchor="middle" font-weight="bold" fill="#37474F">{ph["label"]}</text>')
         # 连线(不带 data-graph-role,只打自定义标记:同流程图,避免 fireworks 把交叉判为失败)
+        field = label_field(self.geometry_model(), borders=[])   # 泳道边线不当障碍:标签骑在泳道线上是既有画法
         for i, e in enumerate(self.d["edges"]):
             sem = EDGE_SEM[e.get("sem", "sync")]
             pts = e.get("_pts") or self.route(e)
@@ -476,7 +478,8 @@ class Renderer:
             side = ' data-entry-side="right"' if e.get("entry_side") == "right" else ""  # 几何契约门据此说明"这条线未参与自动修复"
             add(f'<path data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}"{side} d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
-                self.render_edge_label(add, e, pts)
+                self.render_edge_label(add, e, pts, f"e{i}", field)
+        self.errors.extend(field.collision_errors())
         # 节点
         for nd in self.d["nodes"]:
             sem = NODE_SEM[nd.get("sem", "existing")]
@@ -513,18 +516,19 @@ class Renderer:
         return False
 
     def _place_hlabel(self, e, y, xa, xb, text):
-        """水平段标签:中点→1/4→3/4 候选位避让其他边线段;三候选全撞=布局拥挤,报 FAIL"""
+        """水平段标签的首选 x:中点→1/4→3/4 候选位避让其他边线段;全撞返回 None(交给共享的标签放置兜底)"""
         lw = text_width(text, CFG["font_label"])
         for frac in (0.5, 0.25, 0.75):
             cx = int(xa + (xb - xa) * frac)
             if not self._label_hits_other_edges(e, (cx - lw / 2 - 6, y - 16, lw + 12, 22)):
                 return cx
-        self.errors.append(f"label-collision: 边 {e.get('from')}->{e.get('to')} 标签[{text}]三候选位均与其他边相交,请调整布局")
-        return int((xa + xb) / 2)
+        return None
 
-    def render_edge_label(self, add, e, pts):
+    def render_edge_label(self, add, e, pts, edge_id, field):
+        """连线标签:按本渲染器原有的位置规则取首选,交给共享放置核对净空(不压节点、不压线、不压别的标签)。"""
         t = e["label"]
         color = EDGE_SEM[e.get("sem", "sync")]["stroke"]
+        prefer = None
         if e.get("entry_side") == "right" and len(pts) >= 3:
             # 显式右进:标签放竖段右侧中点(空旷区,不被节点遮挡)
             if len(pts) == 3:  # L 型:唯一竖段
@@ -532,19 +536,23 @@ class Renderer:
             else:
                 vx = pts[-2][0]
                 vy = (pts[-2][1] + pts[-3][1]) / 2
-            add(f'<text x="{vx + 12}" y="{int(vy) + 5}" font-size="{CFG["font_label"]}" text-anchor="start" font-weight="bold" fill="{color}">{t}</text>')
-            return
-        p1, p2 = pts[0], pts[1]
-        if len(pts) >= 3 and p1[0] == p2[0]:
-            # 多段线(顶进/走廊):标签放第二段(水平走廊)上方,中点→1/4→3/4 候选位避让其他边
-            mx = self._place_hlabel(e, pts[1][1] - 12, pts[1][0], pts[2][0], t)
-            add(f'<text x="{mx}" y="{pts[1][1] - 12}" font-size="{CFG["font_label"]}" text-anchor="middle" font-weight="bold" fill="{color}">{t}</text>')
-        elif p1[1] == p2[1]:
-            mx = (p1[0] + p2[0]) / 2 if len(pts) == 2 else self._place_hlabel(e, p1[1] - 10, p1[0] + 14, pts[1][0], t)
-            add(f'<text x="{round(mx)}" y="{p1[1] - 10}" font-size="{CFG["font_label"]}" text-anchor="middle" font-weight="bold" fill="{color}">{t}</text>')
+            prefer = (vx + 12, int(vy) + 5, "start")
         else:
-            my = (p1[1] + pts[-1][1]) / 2
-            add(f'<text x="{p1[0] + 12}" y="{round(my) + 5}" font-size="{CFG["font_label"]}" text-anchor="start" font-weight="bold" fill="{color}">{t}</text>')
+            p1, p2 = pts[0], pts[1]
+            if len(pts) >= 3 and p1[0] == p2[0]:
+                # 多段线(顶进/走廊):标签放第二段(水平走廊)上方,中点→1/4→3/4 候选位避让其他边
+                mx = self._place_hlabel(e, pts[1][1] - 12, pts[1][0], pts[2][0], t)
+                if mx is not None:
+                    prefer = (mx, pts[1][1] - 12, "middle")
+            elif p1[1] == p2[1]:
+                mx = (p1[0] + p2[0]) / 2 if len(pts) == 2 else self._place_hlabel(e, p1[1] - 10, p1[0] + 14, pts[1][0], t)
+                if mx is not None:
+                    prefer = (mx, p1[1] - 10, "middle")
+            else:
+                prefer = (p1[0] + 12, (p1[1] + pts[-1][1]) / 2 + 5, "start")
+        placed = field.place(edge_id, pts, t, CFG["font_label"], prefer)
+        if placed is not None:
+            add(f'<text{label_attrs(placed, edge_id)} x="{placed.x}" y="{placed.y}" font-size="{CFG["font_label"]}" text-anchor="{placed.anchor}" font-weight="bold" fill="{color}">{t}</text>')
 
     def render_legend(self, add):
         items, seen = [], set()

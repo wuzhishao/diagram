@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.candidate_scorer import best as best_order  # noqa: E402
 from lib.geometry import path_hits_rect, rounded_path  # noqa: E402
 from lib.geometry_contract import GEdge, GNode, GeometryModel, Shape, repair_all, svg_attr  # noqa: E402
+from lib.label_placement import label_attrs, label_field  # noqa: E402
 from lib.ortho_router import route_all  # noqa: E402
 from lib.text_metrics import text_width, wrap_subtitle  # noqa: E402
 from lib.theme import EDGE_SEM, NODE_SEM  # noqa: E402
@@ -136,13 +137,16 @@ class LifecycleRenderer:
         for li, layer in enumerate(layers):
             hs = [self.nodes[n]["h"] for n in layer]
             row_h = max(hs)
-            total_w = sum(self.nodes[n]["w"] for n in layer) + CFG["node_gap"] * (len(layer) - 1)
+            reserves = [max(CFG["node_gap"], self._self_loop_reserve(n),
+                            self._label_gap(layer[k], layer[k + 1]) if k + 1 < len(layer) else 0)
+                        for k, n in enumerate(layer)]
+            total_w = sum(self.nodes[n]["w"] for n in layer) + sum(reserves[:-1])
             x = (CFG["W"] - total_w) / 2
-            for n in layer:
+            for k, n in enumerate(layer):
                 nd = self.nodes[n]
                 nd["x"] = int(x)
                 nd["y"] = int(cy + (row_h - nd["h"]) / 2)
-                x += nd["w"] + CFG["node_gap"]
+                x += nd["w"] + reserves[k]
             cy += row_h + CFG["layer_gap"]
         self.H = int(cy - CFG["layer_gap"] + 150)
         # 路由
@@ -179,6 +183,30 @@ class LifecycleRenderer:
             cy = s["y"] + s["h"] / 2
             pts[0] = (pts[0][0], max(int(cy + math.sqrt(max(0.0, 169 - dx * dx)) + 1), int(cy + 13)))
 
+    def _label_gap(self, a: str, b: str) -> int:
+        """同一层相邻的两个状态之间,带标签的转移需要的间距(标签宽度 + 12);没有这样的转移返回 0。"""
+        widths = [text_width(t["label"], CFG["font_label"]) + 12 for t in self.d.get("transitions", [])
+                  if t.get("label") and {t["from"], t["to"]} == {a, b}]
+        return int(math.ceil(max(widths))) if widths else 0
+
+    def _self_loop_reserve(self, nid: str) -> int:
+        """带标签的自环要在节点右侧占的地方:环 26px + 缝 6px + 标签宽度,再加 12px 余量;没有这样的自环返回 0。"""
+        widths = [text_width(t["label"], CFG["font_label"]) + 44 for t in self.d.get("transitions", [])
+                  if t.get("label") and t["from"] == t["to"] == nid]
+        return int(math.ceil(max(widths))) if widths else 0
+
+    def _label_prefer(self, pts, label, is_loop):
+        """标签的首选位置 (x, y, anchor):两点竖直转移放在线的右侧、上下居中;自环放在环右侧竖段的右边;其余不设首选。"""
+        size = CFG["font_label"]
+        line = None
+        if len(pts) == 2 and pts[0][0] == pts[1][0]:
+            line = (pts[0], pts[1])
+        elif is_loop and len(pts) >= 3:
+            line = (pts[1], pts[2])
+        if line is None or line[0][0] != line[1][0]:
+            return None
+        return (line[0][0] + 6 + text_width(label, size) / 2, (line[0][1] + line[1][1]) / 2 + (0.86 - 0.25) * size / 2, "middle")
+
     def geometry_model(self):
         """把布局与路由装进几何模型(契约检查与自动修复用)。连线 id = routes 的键(定义序号)。"""
         model = GeometryModel("lifecycle", canvas=(CFG["W"], self.H + 40))
@@ -190,7 +218,7 @@ class LifecycleRenderer:
             model.add_node(GNode(s["id"], shape))
         for i, t in enumerate(self.d.get("transitions", [])):
             if self.routes.get(str(i)):
-                model.add_edge(GEdge(str(i), t["from"], t["to"], list(self.routes[str(i)])))
+                model.add_edge(GEdge(f"e{i}", t["from"], t["to"], list(self.routes[str(i)])))   # 连线 id 与 SVG 的 data-edge-id 一致
         return model
 
     def repair_routes(self):
@@ -198,7 +226,7 @@ class LifecycleRenderer:
         model = self.geometry_model()
         self.repair_log = repair_all(model)
         for gedge in model.edges:
-            self.routes[gedge.id] = gedge.pts
+            self.routes[gedge.id[1:]] = gedge.pts   # 模型里的连线 id 是 e + 定义序号;routes 以定义序号为键
 
     def d_raw(self, s):
         return s
@@ -222,7 +250,8 @@ class LifecycleRenderer:
         for ln in self._sub_lines:
             add(f'<text data-graph-role="decoration" x="24" y="{sy}" font-size="{CFG["font_sub"]}" fill="#607D8B">{ln}</text>')
             sy += 19
-        # 转移(先线后盒)
+        # 转移(先线后盒);标签按"首选位置 + 净空核对"放置,不再压在源节点下面
+        field = label_field(self.geometry_model())
         for i, t in enumerate(d.get("transitions", [])):
             pts = self.routes.get(str(i))
             if not pts:
@@ -232,11 +261,10 @@ class LifecycleRenderer:
             add(f'<path data-graph-role="edge" data-edge-id="e{i}" data-source="{svg_attr(t["from"])}" data-target="{svg_attr(t["to"])}" d="{rounded_path(pts)}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}"{dash} marker-end="url(#m{t.get("sem", "sync")})"/>')
             label = t.get("label")
             if label:
-                lx = (pts[0][0] + pts[-1][0]) / 2
-                ly = min(p[1] for p in pts) - 8
-                if t["from"] == t["to"]:
-                    lx, ly = int(pts[1][0]) + 6, int(pts[0][1]) - 6
-                add(f'<text x="{int(lx)}" y="{int(ly)}" font-size="{CFG["font_label"]}" text-anchor="middle" fill="#37474F">{label}</text>')
+                placed = field.place(f"e{i}", pts, label, CFG["font_label"], self._label_prefer(pts, label, t["from"] == t["to"]))
+                if placed is not None:
+                    add(f'<text{label_attrs(placed, f"e{i}")} x="{placed.x}" y="{placed.y}" font-size="{CFG["font_label"]}" text-anchor="{placed.anchor}" fill="#37474F">{label}</text>')
+        self.errors.extend(field.collision_errors())
         # 状态
         for s in d["states"]:
             st = NODE_SEM.get(s.get("sem", "existing"), NODE_SEM["existing"])
@@ -302,6 +330,9 @@ def main():
             sys.stderr.write(f" ! {w}\n")
         sys.exit(1)
     svg = r.render()
+    if r.errors:  # render 阶段(标签放置)追加的错误同样拦截
+        sys.stderr.write("VALIDATION FAILED:\n" + "\n".join(f" - {e}" for e in r.errors) + "\n")
+        sys.exit(1)
     Path(args.output).write_text(svg, encoding="utf-8")
     if args.layout_dump:
         dump = {s["id"]: {"x": s["x"], "y": s["y"], "w": s["w"], "h": s["h"]} for s in d["states"]}

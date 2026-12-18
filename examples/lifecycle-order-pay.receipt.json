@@ -1,8 +1,8 @@
 {
   "ok": true,
   "diagram_type": "lifecycle",
-  "source_hash": "da07203e63a0fe50a7c6e200ab3f9419d96892791609e78096dc47e2003b4d8c",
-  "renderer_version": "2.1.0",
+  "source_hash": "94accccebfe769665611d8e146d40c6bc59c5f74b02a0c6df49c1a756b43f53f",
+  "renderer_version": "2.2.0",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:25",
+  "timestamp": "2026-12-18T14:38:42",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -37,8 +37,9 @@
   "soft": {
     "crossings": 0,
     "bends": 8,
-    "max_bends_per_edge": 2
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\lifecycle-order-pay.svg",
-  "artifact_hash": "806ff6fccee4f06599ce2af72cecc8715294b2fec5dd5d27d022ae36e45116b7"
+  "artifact_hash": "d865ddc6af2e080b9af2d2300a274df942a07e18362ba69f630e24bb1da04b40"
 }

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "diagram_type": "swimlane",
-  "source_hash": "b55ca7e616b7d18bf3e8dab4abde4e09905c0ae4ccc7c4da43bc077b7dfbcb72",
-  "renderer_version": "2.1.0",
+  "source_hash": "ea71dc84f7bf3393aa6b2756bc95a79d29678cac37c8992d48da8f461d4a8c95",
+  "renderer_version": "2.2.0",
   "pins_status": "recorded-only",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:35",
+  "timestamp": "2026-12-18T14:38:45",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -37,8 +37,9 @@
   "soft": {
     "crossings": 0,
     "bends": 4,
-    "max_bends_per_edge": 2
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\swimlane-order-fulfillment.svg",
-  "artifact_hash": "d04237a7044061e5e28b1819931444597671ec3e65ad26ca4942144cb73ad6c2"
+  "artifact_hash": "f704c34e2919c3ae19ab5e7db6416ce49d5819cd99a80f05aa59e275b0f52688"
 }

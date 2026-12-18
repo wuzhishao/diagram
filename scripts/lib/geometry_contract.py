@@ -7,8 +7,9 @@ finalize 再从最终 SVG 复核一遍(只查不修,不信任渲染器的自述)
 公开接口:
   Shape / GNode / GEdge / GContainer / GeometryModel   模型
   check(model) -> Report                               全图检查:硬规则诊断 + 软指标
-  gate(svg_text, diagram_type, expect) -> (是否通过, 诊断, 软指标)  几何契约门入口(finalize / regression 共用)
+  gate(svg_text, diagram_type, expect, want_labels=None) -> (是否通过, 诊断, 软指标)  几何契约门入口(finalize / regression 共用);want_labels 是输入里带标签的连线数,给了就先核对标签标记齐全
   declared_counts(diagram_type, data) -> (节点数, 连线数) 输入 JSON 声明的规模,供 gate 核对标记齐全
+  declared_labels(diagram_type, data) -> int         输入 JSON 里带标签的连线数,供 gate 核对标签标记齐全
   check_edge(model, edge, pts=None) -> list[dict]      单条连线的边级硬规则(含与所有其他连线的互扰)
   repair_edge(model, edge, attempt) -> list[Pt] | None 第 attempt 种走法的候选(1 贴身 / 2 外围);自环没有走法,恒为 None
   repair_all(model) -> dict                            渲染器侧修复循环,就地更新 edge.pts(edge.locked 的连线不参与)
@@ -38,6 +39,7 @@ EDGE_MIN_OVERLAP = 2.0  # G-EDGE:共线重叠达到这个长度才算违规
 EDGE_TOL = 3.0          # G-EDGE:箭头堆叠 / 搭接在别的连线上的距离
 EDGE_TEE_MARGIN = 6.0   # G-EDGE:搭接点离对方线段端点至少这么远,才算落在"线段内部"
 CONTAINER_TOL = 2.0     # A-BOUND:骑界容差
+LABEL_CLEARANCE = 2.0   # L-*:标签字框与节点、连线、别的标签至少相距这么多(与 fireworks 的构图检查同口径;渲染器按 3px 放)
 SHRINK = {"rect": 2.0, "bar": 2.0, "note": 2.0, "diamond": 12.0, "circle": 2.0, "cylinder": 2.0}
 EDGE_RULES = ("G-ORTH", "G-ANCHOR", "G-CLEAR", "G-EDGE")  # 边级规则:能靠换走法修复
 
@@ -47,6 +49,8 @@ HINT_JSON = "自动修复只动连线、不动节点;请缩短标签、减少节
 HINT_CLEAR_OTHER = "连线避不开这个节点:若它的位置可以调整(便签可以换个地方放),先改图再重跑;调整不了或仍不过,属于渲染器的走线缺陷,请上报"
 HINT_EXPLICIT = "这条连线按输入里显式声明的 entry_side 走线,自动修复不改动显式声明的进入面;" \
                 "渲染器对这条走法有缺陷——请去掉 entry_side 声明,或调整这两个节点的位置"
+HINT_LABEL = "渲染器放这个标签时与这道门的判断不一致,或渲染器、时序图自身有缺陷;请如实报告并上报(改 JSON 解决不了)"
+HINT_LMARK = "渲染器没有给连线标签打标记,请上报(缺标记的标签这道门查不到,所以不让它空转通过)"
 
 _NUM = r"-?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?"
 _NUM_RE = re.compile(_NUM)
@@ -322,10 +326,15 @@ class GContainer:
         self.id, self.box = cid, tuple(float(v) for v in box)
 
 
+class GLabel:
+    def __init__(self, text: str, frame: Box, edge: str | None):
+        self.text, self.frame, self.edge = text, frame, edge  # frame: (左, 上, 右, 下);edge: 所属连线 id(时序图没有)
+
+
 class Report:
     def __init__(self):
         self.diagnostics: list[dict] = []
-        self.soft = {"crossings": 0, "bends": 0, "max_bends_per_edge": 0}
+        self.soft = {"crossings": 0, "bends": 0, "max_bends_per_edge": 0, "labels_on_border": 0}
 
 
 class GeometryModel:
@@ -337,6 +346,7 @@ class GeometryModel:
         self.canvas = canvas    # (宽, 高);给了就要求修复候选不出画布
         self.near_route = None  # 渲染器登记的贴身走法:f(model, edge) -> list[Pt] | None
         self.outer_used = 0     # 已被接受的外围走法条数(通道按序递增)
+        self.labels: list[GLabel] = []  # 连线标签:只有从 SVG 解析的模型里才有(渲染器侧的模型不装)
 
     def add_node(self, node: GNode) -> GNode:
         self.nodes[node.id] = node
@@ -602,10 +612,62 @@ def _crossings(polys: list[list[Pt]]) -> int:
     return n
 
 
+def _overlap(a, b) -> float:
+    """两个 (左, 上, 右, 下) 框的相交面积;不相交为 0。"""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    return w * h if w > 0 and h > 0 else 0.0
+
+
+def _grown(frame, d: float = LABEL_CLEARANCE):
+    """(左, 上, 右, 下) 字框四边各外扩 d。"""
+    return (frame[0] - d, frame[1] - d, frame[2] + d, frame[3] + d)
+
+
+def _crosses_border(frame, rect) -> bool:
+    """字框与容器边线相交:不整个在容器内,也不整个在容器外。rect 是 (x, y, 宽, 高)。"""
+    left, top, right, bottom = rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3]
+    if left <= frame[0] and top <= frame[1] and frame[2] <= right and frame[3] <= bottom:
+        return False
+    sides = (((left, top), (right, top)), ((left, bottom), (right, bottom)),
+             ((left, top), (left, bottom)), ((right, top), (right, bottom)))
+    return any(_enters_box(p, q, frame[0], frame[1], frame[2], frame[3]) for p, q in sides)
+
+
+def _label_rules(model: GeometryModel) -> list[dict]:
+    """标签硬规则:字框外扩 LABEL_CLEARANCE 后不碰节点、不被任何连线穿过(包括自己的)、不碰别的标签。"""
+    out = []
+    for i, lab in enumerate(model.labels):
+        wide = _grown(lab.frame)
+        at = ((lab.frame[0] + lab.frame[2]) / 2, (lab.frame[1] + lab.frame[3]) / 2)
+        own = {"label": lab.text, **({"edge": lab.edge} if lab.edge else {})}
+        for nid, node in model.nodes.items():
+            x, y, w, h = node.shape.box
+            if node.shape.kind != "lifeline" and _overlap(wide, (x, y, x + w, y + h)) > 0:
+                out.append(_diag("L-NODE", dict(own, node=nid), at, f"标签「{lab.text}」压住了节点 {nid}", HINT_LABEL, "renderer"))
+        for edge in model.edges:
+            pts = _simplify(edge.pts)
+            if any(_enters_box(p, q, wide[0], wide[1], wide[2], wide[3]) for p, q in zip(pts, pts[1:])):
+                out.append(_diag("L-EDGE", dict(own, other=edge.name), at,
+                                 f"标签「{lab.text}」压在了连线 {edge.name} 上", HINT_LABEL, "renderer"))
+        for other in model.labels[i + 1:]:
+            if _overlap(wide, other.frame) > 0 or _overlap(_grown(other.frame), lab.frame) > 0:
+                out.append(_diag("L-LABEL", dict(own, other=other.text), at,
+                                 f"标签「{lab.text}」与标签「{other.text}」重叠", HINT_LABEL, "renderer"))
+    return out
+
+
+def _labels_on_border(model: GeometryModel) -> int:
+    """跨了容器边线的标签个数(软指标)。泳道图的泳道边线不算:连线跨泳道时标签骑线是这个图型的既有画法。"""
+    if model.diagram_type == "swimlane":
+        return 0
+    return sum(1 for lab in model.labels if any(_crosses_border(lab.frame, c.box) for c in model.containers))
+
+
 def soft_metrics(model: GeometryModel) -> dict:
     polys = [_simplify(e.pts) for e in model.edges]
     bends = [max(0, len(p) - 2) for p in polys]
-    return {"crossings": _crossings(polys), "bends": sum(bends), "max_bends_per_edge": max(bends, default=0)}
+    return {"crossings": _crossings(polys), "bends": sum(bends), "max_bends_per_edge": max(bends, default=0),
+            "labels_on_border": _labels_on_border(model)}
 
 
 def check(model: GeometryModel) -> Report:
@@ -615,6 +677,7 @@ def check(model: GeometryModel) -> Report:
         rep.diagnostics.extend(_edge_rules(model, edge, edge.pts, report_all=False))
     rep.diagnostics.extend(_node_overlaps(model))
     rep.diagnostics.extend(_container_rules(model))
+    rep.diagnostics.extend(_label_rules(model))
     if model.diagram_type == "sequence":
         rep.diagnostics.extend(_sequence_rules(model))
     rep.soft = soft_metrics(model)
@@ -793,7 +856,7 @@ def from_svg(svg_text: str, diagram_type: str) -> GeometryModel:
     标记契约:节点 data-graph-role="node" data-node-id data-shape;便签 role="decoration" data-shape="note";
     连线 data-edge-id data-source data-target(流程图、泳道图不带角色),显式声明了进入面的连线另带 data-entry-side;
     容器 role="container" data-container-id;
-    生命线 role="decoration" data-lifeline-of。
+    生命线 role="decoration" data-lifeline-of;连线标签 role="label" data-graph-bounds="左 上 右 下" data-label-of。
     """
     root = ET.fromstring(svg_text)
     vb = [float(v) for v in _NUM_RE.findall(root.get("viewBox", ""))]
@@ -811,6 +874,10 @@ def from_svg(svg_text: str, diagram_type: str) -> GeometryModel:
             lifelines[el.get("data-lifeline-of")] = Shape.lifeline(x, y1, y2)
         elif (role == "node" or (role == "decoration" and el.get("data-shape") == "note")) and el.get("data-node-id"):
             node_els.append(el)
+        elif role == "label" and tag == "text":
+            v = [float(x) for x in _NUM_RE.findall(el.get("data-graph-bounds", ""))]
+            if len(v) == 4 and v[2] >= v[0] and v[3] >= v[1]:
+                model.labels.append(GLabel("".join(el.itertext()).strip(), (v[0], v[1], v[2], v[3]), el.get("data-label-of")))
         elif el.get("data-edge-id") and tag == "path":
             try:
                 pts = parse_path_vertices(el.get("d", ""))
@@ -839,7 +906,19 @@ def declared_counts(diagram_type: str, data: dict) -> tuple[int, int]:
     return tuple(len(data.get(key) or []) for key in DECLARED[diagram_type])  # type: ignore[return-value]
 
 
-def gate(svg_text: str, diagram_type: str, expect: tuple[int, int]) -> tuple[bool, list[dict], dict | None]:
+def _has_label(lab) -> bool:
+    if isinstance(lab, str):
+        return bool(lab.strip())
+    return isinstance(lab, list) and any(isinstance(x, str) and x.strip() for x in lab)
+
+
+def declared_labels(diagram_type: str, data: dict) -> int:
+    """输入 JSON 里带标签的连线数(时序图的消息标签可以是多行,算一条)。供 gate 核对标签标记没有漏打。"""
+    key = DECLARED[diagram_type][1]
+    return sum(1 for item in (data.get(key) or []) if _has_label(item.get("label")))
+
+
+def gate(svg_text: str, diagram_type: str, expect: tuple[int, int], want_labels: int | None = None) -> tuple[bool, list[dict], dict | None]:
     """几何契约门(finalize 与 regression 共用的入口):解析 → 核对标记齐全 → check。只查不修。
 
     返回 (是否通过, 诊断列表, 软指标)。expect 是输入 JSON 声明的 (节点数, 连线数):这道门只认标记,
@@ -849,17 +928,20 @@ def gate(svg_text: str, diagram_type: str, expect: tuple[int, int]) -> tuple[boo
     门一旦抛异常,回执就不会写,上一次的"通过"回执会原样留着,看起来像这次通过了。
     """
     try:
-        return _gate(svg_text, diagram_type, expect)
+        return _gate(svg_text, diagram_type, expect, want_labels)
     except Exception as ex:  # 候选 SVG 解析不了,或检查途中出意外:同样算这门不过
         return False, [_diag("G-PARSE", {}, None, f"候选 SVG 无法解析: {ex}", HINT_RENDERER, "renderer")], None
 
 
-def _gate(svg_text: str, diagram_type: str, expect: tuple[int, int]) -> tuple[bool, list[dict], dict | None]:
+def _gate(svg_text: str, diagram_type: str, expect: tuple[int, int], want_labels: int | None) -> tuple[bool, list[dict], dict | None]:
     model = from_svg(svg_text, diagram_type)
     missing = [f"{name} {len(items)}/{want}" for name, items, want in (("节点", model.nodes, expect[0]), ("连线", model.edges, expect[1]))
                if len(items) < want]
     if missing:
         return False, [_diag("G-MARK", {}, None, f"候选 SVG 的几何契约标记不全:{'、'.join(missing)}(输入里声明了这么多),"
                           "缺标记的元素这道门查不到", "渲染器没有按标记契约输出,请上报", "renderer")], soft_metrics(model)
+    if want_labels is not None and len(model.labels) < want_labels:  # 标签漏打标记就查不到:宁可报出来,也不空转通过
+        return False, [_diag("L-MARK", {}, None, f"候选 SVG 的标签标记不全:标签 {len(model.labels)}/{want_labels}(输入里带标签的连线有这么多),"
+                           "缺标记的标签这道门查不到", HINT_LMARK, "renderer")], soft_metrics(model)
     report = check(model)
     return not report.diagnostics, report.diagnostics, report.soft

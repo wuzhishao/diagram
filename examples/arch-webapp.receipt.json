@@ -2,7 +2,7 @@
   "ok": true,
   "diagram_type": "architecture",
   "source_hash": "732b475f558375f43c191421a4d17bf5a81686ce8d3edfc98b8e33976e5b42e2",
-  "renderer_version": "2.1.0",
+  "renderer_version": "2.2.0",
   "pins_status": "none",
   "draft": false,
   "gates": [
@@ -28,7 +28,7 @@
     }
   ],
   "candidates": null,
-  "timestamp": "2026-12-14T11:14:17",
+  "timestamp": "2026-12-18T14:38:39",
   "diagnostics": [],
   "repair": {
     "attempted": 0,
@@ -37,8 +37,9 @@
   "soft": {
     "crossings": 0,
     "bends": 10,
-    "max_bends_per_edge": 2
+    "max_bends_per_edge": 2,
+    "labels_on_border": 0
   },
   "artifact": "examples\\arch-webapp.svg",
-  "artifact_hash": "de0aa7f4ed50e51eddb026b7ef0222fcec05f2d06639e169e89f9940a96504ce"
+  "artifact_hash": "bba410c68f1128f934bb18563f845bc1c8dbe7550e1fd4804293ebfb3304c846"
 }

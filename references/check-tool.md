@@ -11,7 +11,7 @@ trigger-when: 校验失败排查/check 命令使用/data-graph-role 契约查询
    ```bash
    python scripts/finalize.py <type> diagram.json out.svg
    ```
-   从最终 SVG 独立解析并复核连线几何。渲染器走线后已先用同一个契约库自查自修(只动连线,每条连线最多 2 次;换出来的走法还得与 fireworks 的碰撞检查兼容——不进入任何节点的外接矩形);这道门只查不修,不过不交付
+   从最终 SVG 独立解析并复核连线几何与标签净空。渲染器走线后已先用同一个契约库自查自修(只动连线,每条连线最多 2 次;换出来的走法还得与 fireworks 的碰撞检查兼容——不进入任何节点的外接矩形);这道门只查不修,不过不交付
 3. **fireworks check**(几何质量门):
    ```bash
    python scripts/fireworks/fireworks.py check out.svg
@@ -38,10 +38,15 @@ trigger-when: 校验失败排查/check 命令使用/data-graph-role 契约查询
 | `G-MARK` | 候选 SVG 的几何契约标记不全:节点或连线数少于输入里声明的 | renderer | 渲染器没有按标记契约输出,请上报(缺标记的元素这道门查不到,所以不让它空转通过) |
 | `G-PARSE` | 候选 SVG 无法解析,或某条连线的路径解析不出坐标(为空,或用了契约库不认识的命令——只认绝对坐标的 M / L / Q / A / Z) | renderer | 同上 |
 | 任何边级规则 | 连线带 `data-entry-side`:输入里显式声明了 `entry_side`,没有参与自动修复 | json | 去掉 `entry_side` 声明,或调整这两个节点的位置(渲染器对这条走法有缺陷) |
+| `L-NODE` | 连线标签压住了节点 | renderer | 渲染器放标签时与这道门的判断不一致,或渲染器、时序图自身有缺陷:如实报告并上报 |
+| `L-EDGE` | 连线标签压在了某条连线上(包括它自己那条) | renderer | 同上 |
+| `L-LABEL` | 两个连线标签重叠 | renderer | 同上 |
+| `L-MARK` | 候选 SVG 的标签标记不全:标签数少于输入里带标签的连线数 | renderer | 渲染器没有给连线标签打标记,请上报(缺标记的标签这道门查不到) |
 
 - `fixable=renderer`:自动修复试过仍不过(诊断里写明"已尝试 N 种走法仍未通过")——优先当作渲染器问题:如实报告并上报,不要为它反复改 JSON。同一张图里若还有 `fixable=json` 的诊断,先按它们改图,改完它可能随之消失
 - `fixable=json`:靠改图能解决,按"该怎么做"一列处理后重跑;计入修改 JSON 的修复轮次
-- 软指标写进 receipt 的 `soft`(`crossings` 交叉数、`bends` 折点总数、`max_bends_per_edge`),只报告、不拦截
+- 标签放不下走不到这道门:渲染器在渲染门就报 `label-collision`(点名标签、连线、最挡路的东西),那是改图能解决的——缩短标签,或调整布局让出空间
+- 软指标写进 receipt 的 `soft`(`crossings` 交叉数、`bends` 折点总数、`max_bends_per_edge`、`labels_on_border` 跨了容器边线的标签个数——泳道线不算),只报告、不拦截
 - receipt 的 `repair` 记录渲染器这次修了什么:`attempted` 尝试的连线数,`applied` 每条接受的走法(`attempt` 1 贴身 / 2 外围);基线应恒为 0。自环和显式 `entry_side` 的连线不参与自动修复,不计入
 
 ## data-graph-role 声明契约(fireworks check 零误报的关键)
@@ -59,6 +64,7 @@ fireworks 的碰撞检测把一切 rect 当节点;泳道背景、阶段条、图
 | 连线(架构、数据流、状态、时序) | data-graph-role="edge" data-edge-id data-source data-target |
 | 连线(流程图、泳道图) | **不带角色**,只有 data-edge-id data-source data-target(fireworks 会把带角色连线的交叉判为失败,而这两个图型的交叉只作软指标) |
 | 泳道图里带显式 `entry_side` 的连线 | 在上一行的基础上另加 data-entry-side="right"(几何契约门据此说明"这条线没有参与自动修复") |
+| 连线标签(流程图、泳道图、架构图、数据流图、状态图) | data-graph-role="label" data-graph-bounds="左 上 右 下" data-label-of="<连线 id>"(两道门都按 data-graph-bounds 查净空;时序图的消息标签早已带前两项) |
 | 泳道便签 | data-graph-role="decoration" data-node-id data-shape="note"(照常当障碍物,豁免泳道归属) |
 | 架构图边界 rect | data-graph-role="container" data-container-id |
 | 时序图生命线 | data-graph-role="decoration" data-lifeline-of |
@@ -68,8 +74,10 @@ fireworks 的碰撞检测把一切 rect 当节点;泳道背景、阶段条、图
 
 ## check 报错解读
 
-- `path intersects rect`:先看 rect 是不是未声明的背景(加 role 属性);是真节点则是连线穿盒,改路由(kind/结构调整),禁止移节点硬凑
+- `path intersects rect`:先看 rect 是不是未声明的背景(加 role 属性);是真节点则说明连线穿过了节点——经 finalize 出图时这类问题先由几何契约门报出(`G-CLEAR`),按它的诊断处理;直出 SVG 时才会直接看到本条,那就改路由,禁止移节点硬凑
 - `markers`:marker-end 引用未定义,检查 defs
+- `canvas_clip: text[...] exceeds viewBox`:连线标签伸到画布外。经 finalize 出图时,渲染器放标签已经避开画布边界,出现本条说明渲染器有缺陷:如实报告并上报;直出 SVG 时手工摆的标签则挪回画布内。同一行节点的总宽超过画布时报的是节点(`canvas_clip: rect[...] exceeds viewBox`),那要缩短节点文字或减少同行的节点
+- `label_overlap: text[...] intersects ...` / `composition_label_clearance: text[...] is too close to ...`:连线标签压住了节点、连线或别的标签,或净空不足 2px。经 finalize 出图时几何契约门会先按 `L-NODE` / `L-EDGE` / `L-LABEL` 报出,按上表那几行的"该怎么做"处理;直出 SVG 时才会直接看到本条——挪开或缩短标签
 - 对外来 SVG 不查文字截断:截断靠 renderer 内置 text-fit + 目检
 
 ## audit.py 布局审计

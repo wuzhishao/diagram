@@ -6,17 +6,17 @@
 <text data-graph-role="decoration" x="24" y="38" font-size="26" font-weight="bold" fill="#263238">请假单状态机</text>
 <text data-graph-role="decoration" x="24" y="84" font-size="14" fill="#607D8B">双圆=终态;虚线框=等待;⟲=重试;实心圆=初始</text>
 <path data-graph-role="edge" data-edge-id="e0" data-source="s0" data-target="s1" d="M 590 149 L 590 239" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="590" y="141" font-size="14" text-anchor="middle" fill="#37474F">创建申请</text>
+<text data-graph-role="label" data-graph-bounds="596.0 196.0 652.0 211.5" data-label-of="e0" x="624" y="208" font-size="14" text-anchor="middle" fill="#37474F">创建申请</text>
 <path data-graph-role="edge" data-edge-id="e1" data-source="s1" data-target="sw" d="M 590 295 L 590.0 308.5 Q 590 309 589.5 309.0 L 589.5 309.0 Q 589 309 589.0 309.5 L 589 379" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="589" y="287" font-size="14" text-anchor="middle" fill="#37474F">进入待办</text>
+<text data-graph-role="label" data-graph-bounds="595.0 336.0 651.0 351.5" data-label-of="e1" x="623" y="348" font-size="14" text-anchor="middle" fill="#37474F">进入待办</text>
 <path data-graph-role="edge" data-edge-id="e2" data-source="sw" data-target="sF" d="M 548 459 L 548.0 466.0 Q 548 473 541.0 473.0 L 386.0 473.0 Q 378 473 378.0 481.0 L 378 551" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="463" y="451" font-size="14" text-anchor="middle" fill="#37474F">审批通过</text>
+<text data-graph-role="label" data-graph-bounds="435.0 452.0 491.0 467.5" data-label-of="e2" x="463" y="464" font-size="14" text-anchor="middle" fill="#37474F">审批通过</text>
 <path data-graph-role="edge" data-edge-id="e3" data-source="sw" data-target="se" d="M 589 459 L 589.0 487.0 Q 589 495 581.0 495.0 L 548.0 495.0 Q 540 495 540.0 503.0 L 540 543" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="564" y="451" font-size="14" text-anchor="middle" fill="#37474F">审批驳回</text>
+<text data-graph-role="label" data-graph-bounds="549.0 501.0 605.0 516.5" data-label-of="e3" x="577" y="513" font-size="14" text-anchor="middle" fill="#37474F">审批驳回</text>
 <path data-graph-role="edge" data-edge-id="e4" data-source="sw" data-target="sr" d="M 630 459 L 630.0 509.0 Q 630 517 638.0 517.0 L 744.0 517.0 Q 752 517 752.0 525.0 L 752 543" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="691" y="451" font-size="14" text-anchor="middle" fill="#37474F">员工撤回</text>
+<text data-graph-role="label" data-graph-bounds="663.0 496.0 719.0 511.5" data-label-of="e4" x="691" y="508" font-size="14" text-anchor="middle" fill="#37474F">员工撤回</text>
 <path data-graph-role="edge" data-edge-id="e5" data-source="sr" data-target="s1" d="M 823 571 L 870.0 571.0 Q 878 571 878.0 563.0 L 878.0 275.0 Q 878 267 870.0 267.0 L 661 267" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
-<text x="742" y="259" font-size="14" text-anchor="middle" fill="#37474F">重新提交</text>
+<text data-graph-role="label" data-graph-bounds="884.0 411.0 940.0 426.5" data-label-of="e5" x="912" y="423" font-size="14" text-anchor="middle" fill="#37474F">重新提交</text>
 <circle data-graph-role="node" data-node-id="s0" data-shape="circle" cx="590" cy="135" r="13" fill="#37474F"/>
 <rect data-graph-role="node" data-node-id="s1" data-shape="rect" x="520" y="239" width="140" height="56" rx="16" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <text x="590" y="273" font-size="16" text-anchor="middle" fill="#263238">待审批</text>

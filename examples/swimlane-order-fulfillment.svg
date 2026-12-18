@@ -46,13 +46,13 @@
 <path data-edge-id="e0" data-source="n1" data-target="n2" d="M 332 274 L 580 274" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path data-edge-id="e1" data-source="n2" data-target="d1" d="M 664 316 L 664 432" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path data-edge-id="e2" data-source="d1" data-target="n3" d="M 748.96 474 L 944 474" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
-<text x="846" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#E65100">充足</text>
+<text data-graph-role="label" data-graph-bounds="832.0 452.0 860.0 467.5" data-label-of="e2" x="846" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#E65100">充足</text>
 <path data-edge-id="e3" data-source="d1" data-target="e1" d="M 580 474 L 332 474" fill="none" stroke="#C62828" stroke-width="2.0" marker-end="url(#merror)"/>
-<text x="456" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#C62828">不足</text>
+<text data-graph-role="label" data-graph-bounds="442.0 452.0 470.0 467.5" data-label-of="e3" x="456" y="464" font-size="14" text-anchor="middle" font-weight="bold" fill="#C62828">不足</text>
 <path data-edge-id="e4" data-source="n3" data-target="n4" d="M 1081 516 L 1081.0 532.0 Q 1081 540 1073.0 540.0 L 256.0 540.0 Q 248 540 248.0 548.0 L 248 584" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
 <path data-edge-id="e5" data-source="n4" data-target="n5" d="M 332 614 L 580 614" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>
 <path data-edge-id="e6" data-source="n5" data-target="n6" d="M 748 614 L 984 614" fill="none" stroke="#6B7280" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#masync)"/>
-<text x="866" y="604" font-size="14" text-anchor="middle" font-weight="bold" fill="#6B7280">消息:order_paid</text>
+<text data-graph-role="label" data-graph-bounds="815.0 592.0 917.0 607.5" data-label-of="e6" x="866" y="604" font-size="14" text-anchor="middle" font-weight="bold" fill="#6B7280">消息:order_paid</text>
 <path data-edge-id="e7" data-source="n5" data-target="n7" d="M 664 644 L 664 772" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
 <path data-edge-id="e8" data-source="n7" data-target="n8" d="M 748 814 L 1412 814" fill="none" stroke="#E65100" stroke-width="2.4" marker-end="url(#mchanged)"/>
 <path data-edge-id="e9" data-source="n8" data-target="n9" d="M 1496 844 L 1496.0 872.0 Q 1496 880 1488.0 880.0 L 672.0 880.0 Q 664 880 664.0 888.0 L 664 912" fill="none" stroke="#37474F" stroke-width="2.0" marker-end="url(#msync)"/>

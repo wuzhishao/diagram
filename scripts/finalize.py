@@ -11,7 +11,8 @@
   --pin:成功后把机器布局坐标写回 JSON 的 pins(含 _meta:{sem_hash,renderer_version,diagram_type});
         人不得手写 pins;语义变更后 sem_hash 不匹配 → pins 自动降级(degraded),receipt 明示
   --draft:跳过构图优化(新渲染器)/加 DRAFT 水印;draft 产物禁止归档
-  几何契约门:从候选 SVG 独立解析并复核(连线正交、端点落在轮廓上、不穿节点、节点不重叠、连线不互扰)。
+  几何契约门:从候选 SVG 独立解析并复核(连线正交、端点落在轮廓上、不穿节点、节点不重叠、连线不互扰;
+         标签不压节点、不压线、不压标签)。
          渲染器已先自行修复过(每条连线最多 2 次),这里只查不修;草稿同样要过;不过不交付
   修复纪律:≤3 轮且只修 receipt 点名的对象;超限→降级报告+audit+人决策(见 SKILL.md)
 """
@@ -116,8 +117,8 @@ def write_back_pins(input_path: Path, data: dict, layout: dict, ver: str, dtype:
 
 
 def geometry_gate(svg: Path, dtype: str, data: dict) -> tuple[bool, list[dict], dict | None]:
-    """门3 几何契约:从候选 SVG 独立解析并复核,只查不修;并核对标记数不少于输入里声明的节点数、连线数。"""
-    return gc.gate(svg.read_text(encoding="utf-8"), dtype, gc.declared_counts(dtype, data))
+    """门3 几何契约:从候选 SVG 独立解析并复核,只查不修;并核对标记数不少于输入里声明的节点数、连线数、带标签的连线数。"""
+    return gc.gate(svg.read_text(encoding="utf-8"), dtype, gc.declared_counts(dtype, data), gc.declared_labels(dtype, data))
 
 
 def _tried(diag: dict, repair_log: dict | None) -> str:

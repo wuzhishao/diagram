@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.geometry_contract import GEdge, GNode, GeometryModel, make_shape, repair_all, svg_attr  # noqa: E402
+from lib.label_placement import label_attrs, label_field  # noqa: E402
 
 NODE_SEM = {
     "changed":  {"fill": "#FFF3E0", "stroke": "#E65100", "text": "#BF360C", "bold": True},
@@ -244,9 +245,10 @@ class FlowRenderer:
         if e.get("kind") == "back" or t["y"] < s["y"]:
             ch_x = CFG["back_cx"]
             if abs(sy - ty) < 8:
-                # 同高退化(branch 节点与目标对齐):改走上方的行间净空——右出→右通道→上升到目标顶上方→左行
+                # 同高退化(branch 节点与目标对齐):改走上方的行间净空——源顶出(顶部正中)→上升到目标顶上方→左行→下到目标顶
                 ty_top = int(t["y"]) - 26
-                head = [(int(s["x"] + s["w"]) + 1, int(sy)), (ch_x, int(sy)), (ch_x, ty_top)]
+                s_cx = int(s["x"] + s["w"] / 2)
+                head = [(s_cx, int(s["y"])), (s_cx, ty_top)]
                 if t["kind"] == "decision":
                     # 判定菱形:末段右移,箭头落在上方右斜边的上端,与中心入边的箭头分开、不再重叠。
                     # fireworks 按外接矩形查碰撞,所以落点保持在外接矩形的上边线上(离斜边约 4px);
@@ -313,13 +315,13 @@ class FlowRenderer:
         return False
 
     def _place_hlabel(self, e, y, xa, xb, text):
+        """水平段标签的首选 x:中点→1/4→3/4 候选位避让其他边线段;全撞返回 None(交给共享的标签放置兜底)。"""
         lw = text_width(text, CFG["font_label"])
         for frac in (0.5, 0.25, 0.75):
             cx = int(xa + (xb - xa) * frac)
             if not self._label_hits_other_edges(e, (cx - lw / 2 - 6, y - 16, lw + 12, 22)):
                 return cx
-        self.errors.append(f"label-collision: 边 {e.get('from')}->{e.get('to')} 标签[{text}]候选位均与其他边相交")
-        return int((xa + xb) / 2)
+        return None
 
     def render(self):
         L = []; add = L.append
@@ -336,6 +338,7 @@ class FlowRenderer:
             for i, ln in enumerate(self._sub_lines):
                 add(f'<text x="{W//2}" y="{54 + i * 20}" font-size="13" text-anchor="middle" fill="#546E7A">{ln}</text>')
         # 边(路由已由 route_all() 缓存到 _pts,含自动修复结果;先全缓存再渲染,供标签避让)
+        field = label_field(self.geometry_model())    # 标签放置场:先按本渲染器的位置规则取首选,再核对净空
         for i, e in enumerate(self.d["edges"]):
             sem = EDGE_SEM[e.get("sem", "sync")]
             pts = e["_pts"]
@@ -344,11 +347,17 @@ class FlowRenderer:
             add(f'<path data-edge-id="e{i}" data-source="{svg_attr(e["from"])}" data-target="{svg_attr(e["to"])}" d="{dstr}" fill="none" stroke="{sem["stroke"]}" stroke-width="{sem["width"]}" marker-end="url(#m{e.get("sem", "sync")})"/>')
             if e.get("label"):
                 p1, p2 = label_span(pts)
+                prefer = None
                 if p1[0] == p2[0]:
-                    add(f'<text x="{p1[0]+12}" y="{(p1[1]+p2[1])//2 + 5}" font-size="{CFG["font_label"]}" font-weight="bold" fill="{sem["stroke"]}">{e["label"]}</text>')
+                    prefer = (p1[0] + 12, (p1[1] + p2[1]) // 2 + 5, "start")
                 else:
                     mx = self._place_hlabel(e, p1[1] - 10, p1[0], p2[0], e["label"])
-                    add(f'<text x="{mx}" y="{p1[1]-10}" font-size="{CFG["font_label"]}" text-anchor="middle" font-weight="bold" fill="{sem["stroke"]}">{e["label"]}</text>')
+                    if mx is not None:
+                        prefer = (mx, p1[1] - 10, "middle")
+                placed = field.place(f"e{i}", pts, e["label"], CFG["font_label"], prefer)
+                if placed is not None:
+                    add(f'<text{label_attrs(placed, f"e{i}")} x="{placed.x}" y="{placed.y}" font-size="{CFG["font_label"]}" text-anchor="{placed.anchor}" font-weight="bold" fill="{sem["stroke"]}">{e["label"]}</text>')
+        self.errors.extend(field.collision_errors())
         # 节点
         for nd in self.d["nodes"]:
             sem = NODE_SEM[nd["sem"]]
